@@ -1,9 +1,9 @@
 
 
-  <div class="bg-white/85 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/40 w-full max-w-md p-8">
+  <div class="carte-compte bg-white/85 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/40 w-full max-w-md p-8">
     <!-- Logo / Titre -->
     <div class="text-center mb-8">
-      <div class="flex justify-center mb-3 text-[#1A237E]"><?php $classeLogo = 'w-12 h-12'; require ROOT . "/views/partials/logo.php"; ?></div>
+      <div class="plume-tape flex justify-center mb-3 text-[#1A237E]"><?php $classeLogo = 'w-12 h-12'; require ROOT . "/views/partials/logo.php"; ?></div>
       <h1 class="text-2xl font-bold text-gray-900">Plume &amp; Clic</h1>
       <p class="text-sm text-gray-500 mt-1">Connectez-vous pour écrire et commenter</p>
     </div>

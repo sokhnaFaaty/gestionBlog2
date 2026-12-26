@@ -84,7 +84,7 @@
 
 <!-- FAQ accordéon -->
 <div class="max-w-3xl mx-auto mb-8">
-    <h2 class="text-2xl font-bold text-gray-800 text-center mb-2">Questions fréquentes</h2>
+    <h2 data-mv class="titre-encre text-2xl font-bold text-gray-800 text-center mb-4">Questions fréquentes</h2>
     <p class="text-gray-500 text-sm text-center mb-8">Peut-être avez-vous déjà la réponse ici.</p>
     <div class="space-y-3">
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
@@ -92,28 +92,28 @@
                 <span class="text-sm font-semibold text-gray-800">Comment devenir auteur sur Plume &amp; Clic ?</span>
                 <i class="fa-solid fa-chevron-down text-gray-400 transition-transform"></i>
             </button>
-            <div class="hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">Choisissez « Auteur » en créant votre compte, puis écrivez votre article. Notre équipe le relit avant sa mise en ligne.</div>
+            <div class="faq-reponse hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">Choisissez « Auteur » en créant votre compte, puis écrivez votre article. Notre équipe le relit avant sa mise en ligne.</div>
         </div>
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-5 py-4 text-left">
                 <span class="text-sm font-semibold text-gray-800">Mes commentaires sont-ils modérés ?</span>
                 <i class="fa-solid fa-chevron-down text-gray-400 transition-transform"></i>
             </button>
-            <div class="hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">Oui, pour garder des échanges sains. Les commentaires signalés sont vérifiés par notre équipe.</div>
+            <div class="faq-reponse hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">Oui, pour garder des échanges sains. Les commentaires signalés sont vérifiés par notre équipe.</div>
         </div>
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-5 py-4 text-left">
                 <span class="text-sm font-semibold text-gray-800">L'inscription est-elle gratuite ?</span>
                 <i class="fa-solid fa-chevron-down text-gray-400 transition-transform"></i>
             </button>
-            <div class="hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">Totalement gratuite. Créez votre compte en quelques secondes et rejoignez la communauté.</div>
+            <div class="faq-reponse hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">Totalement gratuite. Créez votre compte en quelques secondes et rejoignez la communauté.</div>
         </div>
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-5 py-4 text-left">
                 <span class="text-sm font-semibold text-gray-800">Combien de temps pour une réponse ?</span>
                 <i class="fa-solid fa-chevron-down text-gray-400 transition-transform"></i>
             </button>
-            <div class="hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">En général sous 48h ouvrées. Les messages urgents sont traités en priorité.</div>
+            <div class="faq-reponse hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">En général sous 48h ouvrées. Les messages urgents sont traités en priorité.</div>
         </div>
     </div>
 </div>

@@ -37,6 +37,7 @@
   </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="https://cdn.tailwindcss.com"></script>
+<?php require ROOT . "/views/partials/mouvement.php"; ?>
 </head>
 <body class="font-sans antialiased min-h-screen flex items-center justify-center p-3 sm:p-4 relative overflow-x-hidden bg-[#1A237E]">
 

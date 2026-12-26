@@ -37,11 +37,7 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <style>
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .page-fade { animation: fadeUp .5s ease both; }
-    @media (prefers-reduced-motion: reduce) { .page-fade { animation: none; } }
-  </style>
+<?php require ROOT . "/views/partials/mouvement.php"; ?>
 </head>
 <body class="bg-gray-50 font-sans antialiased">
 
@@ -75,7 +71,7 @@
   </div>
 
   <!-- Navigation -->
-  <nav class="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
+  <nav class="barre-haute sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
 
@@ -154,7 +150,7 @@
   </nav>
 
   <!-- Contenu principal -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 page-fade">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <?php afficherFlash(); ?>
     <?= $content ?>
   </main>
