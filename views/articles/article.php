@@ -26,7 +26,7 @@ $commentairesAimes  = $commentairesAimes ?? [];
 
         <!-- Image de l'article -->
         <?php if (!empty($article['image'])): ?>
-        <div class="mb-6 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
+        <div class="couverture mb-6 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
             <img src="<?= WEBROOT ?>uploads/<?= htmlspecialchars($article['image']) ?>"
                  alt="<?= htmlspecialchars($article['titre']) ?>"
                  onerror="this.onerror=null;this.src='<?= WEBROOT ?>uploads/image-indisponible.svg'"
@@ -35,7 +35,7 @@ $commentairesAimes  = $commentairesAimes ?? [];
         </div>
         <?php endif; ?>
 
-        <div class="text-gray-700 leading-relaxed whitespace-pre-line break-words"><?= htmlspecialchars(trim($article['contenu'])) ?></div>
+        <div data-lecture class="text-gray-700 leading-relaxed whitespace-pre-line break-words"><?= htmlspecialchars(trim($article['contenu'])) ?></div>
 
         <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
             <!-- J'aime article -->
@@ -84,7 +84,7 @@ $commentairesAimes  = $commentairesAimes ?? [];
                 $isOwner = $connecte && (int)$_SESSION['user']['id_utilisateur'] === (int)$c['id_utilisateur'];
                 $aimeCom = in_array((int)$c['id_commentaire'], array_map('intval', $commentairesAimes), true);
                 ?>
-                <div class="border-l-4 border-indigo-100 pl-4">
+                <div data-mv="note" class="border-l-4 border-indigo-100 pl-4">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex-1 min-w-0">
                             <p class="text-sm font-medium text-gray-700">
@@ -268,6 +268,7 @@ function basculerJaime(btn) {
             icone.classList.add('fa-solid');
             btn.classList.add('text-red-500');
             btn.classList.remove('text-gray-400', 'text-gray-300');
+            if (window.battreCoeur) window.battreCoeur(btn);
         } else {
             icone.classList.remove('fa-solid');
             icone.classList.add('fa-regular');

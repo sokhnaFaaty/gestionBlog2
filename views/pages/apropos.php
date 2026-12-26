@@ -21,27 +21,27 @@
             Que tu sois là pour lire, écrire ou débattre, tu es au bon endroit.
         </p>
     </div>
-    <div class="w-full h-64 sm:h-80 rounded-2xl overflow-hidden shadow-md border border-gray-200">
+    <div data-mv><div class="pinceau w-full h-64 sm:h-80 rounded-2xl overflow-hidden shadow-md border border-gray-200">
         <img src="<?= WEBROOT ?>assets/images/apropos.jpg" alt="L'univers de Plume &amp; Clic" class="w-full h-full object-cover">
-    </div>
+    </div></div>
 </div>
 
 <!-- Comment ça marche -->
 <div class="mb-16">
-    <h2 class="text-2xl font-bold text-gray-800 text-center mb-2">Comment ça marche ?</h2>
+    <h2 data-mv class="titre-encre text-2xl font-bold text-gray-800 text-center mb-4">Comment ça marche ?</h2>
     <p class="text-gray-500 text-sm text-center mb-8">Trois rôles, une communauté qui tourne.</p>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 text-center hover:shadow-md transition">
+        <div data-mv class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 text-center hover:shadow-md transition">
             <div class="w-14 h-14 rounded-full bg-indigo-50 text-[#1A237E] flex items-center justify-center mx-auto mb-4 text-xl"><i class="fa-solid fa-pen-nib"></i></div>
             <h3 class="font-semibold text-gray-800 mb-2">Les auteurs publient</h3>
             <p class="text-sm text-gray-500 leading-relaxed">Ils rédigent des articles, ajoutent une image de couverture et les soumettent à la validation.</p>
         </div>
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 text-center hover:shadow-md transition">
+        <div data-mv class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 text-center hover:shadow-md transition">
             <div class="w-14 h-14 rounded-full bg-indigo-50 text-[#1A237E] flex items-center justify-center mx-auto mb-4 text-xl"><i class="fa-solid fa-shield-halved"></i></div>
             <h3 class="font-semibold text-gray-800 mb-2">L'équipe modère</h3>
             <p class="text-sm text-gray-500 leading-relaxed">Chaque article est relu et validé avant publication pour garantir la qualité du contenu.</p>
         </div>
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 text-center hover:shadow-md transition">
+        <div data-mv class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 text-center hover:shadow-md transition">
             <div class="w-14 h-14 rounded-full bg-indigo-50 text-[#1A237E] flex items-center justify-center mx-auto mb-4 text-xl"><i class="fa-solid fa-comments"></i></div>
             <h3 class="font-semibold text-gray-800 mb-2">Les lecteurs commentent</h3>
             <p class="text-sm text-gray-500 leading-relaxed">La communauté réagit, échange et fait vivre chaque publication.</p>
@@ -53,19 +53,19 @@
 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 mb-16">
     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
         <div>
-            <p class="text-3xl font-bold text-[#1A237E]"><?= (int)$stats["articles"] ?></p>
+            <p data-compteur class="text-3xl font-bold text-[#1A237E] tabular-nums"><?= (int)$stats["articles"] ?></p>
             <p class="text-sm text-gray-500 mt-1">Articles publiés</p>
         </div>
         <div>
-            <p class="text-3xl font-bold text-[#1A237E]"><?= (int)$stats["auteurs"] ?></p>
+            <p data-compteur class="text-3xl font-bold text-[#1A237E] tabular-nums"><?= (int)$stats["auteurs"] ?></p>
             <p class="text-sm text-gray-500 mt-1">Auteurs</p>
         </div>
         <div>
-            <p class="text-3xl font-bold text-[#1A237E]"><?= (int)$stats["categories"] ?></p>
+            <p data-compteur class="text-3xl font-bold text-[#1A237E] tabular-nums"><?= (int)$stats["categories"] ?></p>
             <p class="text-sm text-gray-500 mt-1">Catégories</p>
         </div>
         <div>
-            <p class="text-3xl font-bold text-[#1A237E]"><?= (int)$stats["commentaires"] ?></p>
+            <p data-compteur class="text-3xl font-bold text-[#1A237E] tabular-nums"><?= (int)$stats["commentaires"] ?></p>
             <p class="text-sm text-gray-500 mt-1">Commentaires</p>
         </div>
     </div>
@@ -73,19 +73,19 @@
 
 <!-- Nos valeurs -->
 <div class="mb-16">
-    <h2 class="text-2xl font-bold text-gray-800 text-center mb-8">Nos valeurs</h2>
+    <h2 data-mv class="titre-encre text-2xl font-bold text-gray-800 text-center mb-8">Nos valeurs</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div data-mv class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
             <i class="fa-solid fa-award text-[#1A237E] text-2xl mb-3"></i>
             <h3 class="font-semibold text-gray-800 mb-2">Qualité éditoriale</h3>
             <p class="text-sm text-gray-500 leading-relaxed">Des articles relus et validés, pour une lecture qui vaut le détour.</p>
         </div>
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div data-mv class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
             <i class="fa-solid fa-people-group text-[#1A237E] text-2xl mb-3"></i>
             <h3 class="font-semibold text-gray-800 mb-2">Communauté</h3>
             <p class="text-sm text-gray-500 leading-relaxed">Un espace d'échange bienveillant entre lecteurs et auteurs.</p>
         </div>
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div data-mv class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
             <i class="fa-solid fa-heart text-[#1A237E] text-2xl mb-3"></i>
             <h3 class="font-semibold text-gray-800 mb-2">Modération bienveillante</h3>
             <p class="text-sm text-gray-500 leading-relaxed">On protège la communauté sans étouffer la liberté d'expression.</p>

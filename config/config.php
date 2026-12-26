@@ -10,5 +10,5 @@ const NOM_SITE = 'Plume & Clic';
 const INDEXNOW_CLE = '1f0f2a43cf830ba16930e993b46d5e0c';
 
 // Codes de verification : seulement la valeur de content="..." donnee par Google ou Bing.
-const VERIFICATION_GOOGLE = '';
+const VERIFICATION_GOOGLE = 'L3C1RNz91mQH4hYs0iHb4s5u_e_x5uZG6S837ZkC26M';
 const VERIFICATION_BING   = '';

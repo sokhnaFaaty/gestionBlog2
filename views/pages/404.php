@@ -1,9 +1,6 @@
 <div class="max-w-2xl mx-auto text-center">
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-16 sm:px-10">
-        <div class="text-7xl sm:text-8xl font-bold text-[#1A237E] mb-2">404</div>
-        <div class="w-14 h-14 mx-auto rounded-full bg-red-50 border border-red-100 flex items-center justify-center mb-6">
-            <i class="fa-solid fa-circle-exclamation text-red-500 text-xl"></i>
-        </div>
+        <div class="text-7xl sm:text-8xl font-bold text-[#1A237E] mb-6"><span class="barre">404</span></div>
         <h1 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2">
             <?= htmlspecialchars($message_404 ?? 'Page introuvable') ?>
         </h1>
