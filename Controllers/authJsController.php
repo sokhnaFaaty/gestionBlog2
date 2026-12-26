@@ -9,10 +9,9 @@ require_once ROOT . "/models/authModel.php";
 
 $action = $_REQUEST["action"] ?? "me";
 
-// login() fait un SELECT * : la ligne contient le mot de passe.
-// On ne renvoie jamais ce champ au navigateur.
+// L'empreinte ne sert qu'au serveur : on ne l'envoie jamais au navigateur.
 $userPublic = function (array $user): array {
-    unset($user["mdp"]);
+    unset($user["empreinte"]);
     return $user;
 };
 
@@ -61,23 +60,11 @@ $login = function () use ($userPublic, $accueilSelonRole) {
         loadJson(["success" => false, "errors" => $errors], 422);
     }
 
-    $user = login($datas["email"]);
-
-    if (!$user || $datas["password"] != $user["mdp"]) {
-        loadJson([
-            "success" => false,
-            "errors"  => ["connect" => "email ou mot de passe incorrect"],
-        ], 401);
+    $errors = connecterCompte($datas["email"], $datas["password"]);
+    if (!validate($errors)) {
+        loadJson(["success" => false, "errors" => $errors], isset($errors["banned"]) ? 403 : 401);
     }
-
-    if (!empty($user["banni"])) {
-        loadJson([
-            "success" => false,
-            "errors"  => ["banned" => "Votre compte a été suspendu par un administrateur."],
-        ], 403);
-    }
-
-    $_SESSION["user"] = $user;
+    $user = $_SESSION["user"];
 
     loadJson([
         "success"  => true,
@@ -98,12 +85,8 @@ $register = function () {
 
     $datas  = jsonInput();
     $rules  = [
-        "nom"      => "required|string",
-        "prenom"   => "required|string",
-        "email"    => "required|email|unique",
-        "password" => "required",
-        "role"     => "required",
-    ];
+        "role" => "required",
+    ] + REGLES_COMPTE;
     $errors = validations($datas, $rules, "emailExists");
 
     // Confirmation du mot de passe (non gérée par validations())
@@ -117,6 +100,10 @@ $register = function () {
 
     if (!validate($errors)) {
         loadJson(["success" => false, "errors" => $errors], 422);
+    }
+
+    if (!envoiAutorise("inscription")) {
+        loadJson(["success" => false, "message" => "Trop d'inscriptions. Réessayez dans une heure."], 429);
     }
 
     // registerUser() refuse tout rôle autre que auteur / lecteur
@@ -146,8 +133,7 @@ $register = function () {
 
 $logout = function () {
     requirePost();
-    session_unset();
-    session_destroy();
+    deconnecterCompte();
 
     loadJson([
         "success"  => true,

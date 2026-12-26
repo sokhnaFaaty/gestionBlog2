@@ -4,7 +4,7 @@ require_once(ROOT . "/db/database.php");
 
 // Commentaires d'un article
 function findCommentairesByArticle(int $id_article): array {
-    $sql = "SELECT c.*, u.nom as utilisateur_nom,
+    $sql = "SELECT c.*, TRIM(u.prenom || ' ' || u.nom) as utilisateur_nom,
             (SELECT COUNT(*) FROM jaime WHERE type = 'commentaire' AND id_cible = c.id_commentaire) as nb_jaimes
             FROM commentaire c
             INNER JOIN utilisateur u ON c.id_utilisateur = u.id_utilisateur
@@ -13,19 +13,16 @@ function findCommentairesByArticle(int $id_article): array {
     return executeSelect($sql, ["id" => $id_article]);
 }
 
-// Commentaires signalés (admin)
-function findSignalementsCommentaires(): array {
-    $sql = "SELECT c.id_commentaire, c.contenu, c.date_commentaire, c.id_article,
-            u.nom as auteur_nom,
-            a.titre as article_titre,
-            COUNT(sc.id_utilisateur) as nb_signalements
-            FROM commentaire c
-            INNER JOIN utilisateur u ON c.id_utilisateur = u.id_utilisateur
-            INNER JOIN article a ON c.id_article = a.id_article
-            INNER JOIN signalement_commentaire sc ON c.id_commentaire = sc.id_commentaire
-            GROUP BY c.id_commentaire, u.nom, a.titre, a.id_article
-            ORDER BY nb_signalements DESC, c.date_commentaire DESC";
-    return executeSelect($sql, []);
+// Un commentaire, seulement si son article est visible du public
+function findCommentairePublic(int $id): array|false {
+    return executeSelect(
+        "SELECT c.* FROM commentaire c
+         INNER JOIN article a ON a.id_article = c.id_article
+         INNER JOIN utilisateur u ON u.id_utilisateur = a.id_utilisateur
+         WHERE c.id_commentaire = :id AND a.statut = 'Publie' AND (u.banni IS NULL OR u.banni = false)",
+        ["id" => $id],
+        true
+    );
 }
 
 // Commentaires signalés paginés (admin)
@@ -94,18 +91,22 @@ function modifierCommentaire(int $id_commentaire, int $id_utilisateur, string $c
 
 // Suppression par admin
 function deleteCommentaire(int $id): void {
-    $sql = "DELETE FROM commentaire WHERE id_commentaire = :id";
-    executeUpdate($sql, ["id" => $id]);
+    transaction(function () use ($id) {
+        executeUpdate("DELETE FROM jaime WHERE type = 'commentaire' AND id_cible = :id", ["id" => $id]);
+        executeUpdate("DELETE FROM commentaire WHERE id_commentaire = :id", ["id" => $id]);
+    });
 }
 
 // Suppression par le propriétaire
 function supprimerCommentaire(int $id_commentaire, int $id_utilisateur): void {
-    $sql = "DELETE FROM commentaire
-            WHERE id_commentaire = :id AND id_utilisateur = :id_utilisateur";
-    executeUpdate($sql, [
-        "id"             => $id_commentaire,
-        "id_utilisateur" => $id_utilisateur,
-    ]);
+    $sien = executeSelect(
+        "SELECT 1 FROM commentaire WHERE id_commentaire = :id AND id_utilisateur = :id_utilisateur",
+        ["id" => $id_commentaire, "id_utilisateur" => $id_utilisateur],
+        true
+    );
+    if ($sien) {
+        deleteCommentaire($id_commentaire);
+    }
 }
 
 // ── SIGNALEMENT 

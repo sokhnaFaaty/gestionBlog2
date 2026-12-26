@@ -13,7 +13,7 @@ authJson();
 $liste = function () {
     hasRoleJson("admin");
 
-    $page    = max(1, (int)($_GET["page"] ?? 1));
+    $page    = numeroPage();
     $parPage = 6;
     $total   = countAllCategories();
 
@@ -56,6 +56,8 @@ $add = function () {
 
     if ($libelle === "") {
         $errors["libelle"] = "Le nom de la catégorie est obligatoire.";
+    } elseif (mb_strlen($libelle) > 100) {
+        $errors["libelle"] = "100 caractères maximum.";
     } elseif (categorieLibelleExiste($libelle)) {
         $errors["libelle"] = "Cette catégorie existe déjà.";
     }
@@ -82,6 +84,8 @@ $edit = function () {
     }
     if ($libelle === "") {
         $errors["libelle"] = "Le nom de la catégorie est obligatoire.";
+    } elseif (mb_strlen($libelle) > 100) {
+        $errors["libelle"] = "100 caractères maximum.";
     } elseif (categorieLibelleExiste($libelle, $id)) {
         $errors["libelle"] = "Cette catégorie existe déjà.";
     }

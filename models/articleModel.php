@@ -3,60 +3,36 @@ require_once(ROOT . "/db/database.php");
 
 // ── LECTURE ──
 
-// Tous les articles d'un auteur connecté
-function findAllArticles(): array {
-    $id_utilisateur = $_SESSION['user']['id_utilisateur'];
-    $sql = "SELECT a.*, u.nom as utilisateur_nom, c.libelle as categorie_nom
-            FROM article a
-            INNER JOIN utilisateur u ON a.id_utilisateur = u.id_utilisateur
-            INNER JOIN article_categorie ac ON a.id_article = ac.id_article
-            INNER JOIN categorie c ON ac.id_categorie = c.id_categorie
-            WHERE a.id_utilisateur = :id_utilisateur
-            ORDER BY a.date_publication DESC";
-    return executeSelect($sql, ["id_utilisateur" => $id_utilisateur]);
-}
-
-// Tous les articles (admin)
-function findAllArticlesAdmin(?string $statut = null): array {
-    $where  = $statut ? "WHERE a.statut = :statut" : "";
-    $params = $statut ? ["statut" => $statut] : [];
-    $sql = "SELECT a.*, u.nom as utilisateur_nom, u.banni,
-            c.libelle as categorie_nom,
-            (SELECT COUNT(*) FROM signalement WHERE id_article = a.id_article) as nb_signalements,
-            (SELECT COUNT(*) FROM commentaire WHERE id_article = a.id_article) as nb_commentaires
-            FROM article a
-            INNER JOIN utilisateur u ON a.id_utilisateur = u.id_utilisateur
-            INNER JOIN article_categorie ac ON a.id_article = ac.id_article
-            INNER JOIN categorie c ON ac.id_categorie = c.id_categorie
-            $where
-            ORDER BY a.date_publication DESC";
-    return executeSelect($sql, $params);
-}
-
-// Articles publiés (lecteur)
-function findArticlesPublies(): array {
-    $sql = "SELECT a.*, u.nom as utilisateur_nom, c.libelle as categorie_nom,
-            (SELECT COUNT(*) FROM commentaire WHERE id_article = a.id_article) as nb_commentaires,
+// Un article par id. Par défaut, seulement s'il est visible du public.
+function findArticleById(int $id, bool $public = true): array|false {
+    $sql = "SELECT a.*, TRIM(u.prenom || ' ' || u.nom) as utilisateur_nom, c.libelle as categorie_nom,
+            ac.id_categorie,
             (SELECT COUNT(*) FROM jaime WHERE type = 'article' AND id_cible = a.id_article) as nb_jaimes
             FROM article a
             INNER JOIN utilisateur u ON a.id_utilisateur = u.id_utilisateur
             INNER JOIN article_categorie ac ON a.id_article = ac.id_article
             INNER JOIN categorie c ON ac.id_categorie = c.id_categorie
-            WHERE a.statut = 'Publie' AND (u.banni IS NULL OR u.banni = false)
-            ORDER BY a.date_publication DESC";
-    return executeSelect($sql, []);
-}
-
-// Un article par id (public)
-function findArticleById(int $id): array|false {
-    $sql = "SELECT a.*, u.nom as utilisateur_nom, c.libelle as categorie_nom,
-            (SELECT COUNT(*) FROM jaime WHERE type = 'article' AND id_cible = a.id_article) as nb_jaimes
-            FROM article a
-            INNER JOIN utilisateur u ON a.id_utilisateur = u.id_utilisateur
-            INNER JOIN article_categorie ac ON a.id_article = ac.id_article
-            INNER JOIN categorie c ON ac.id_categorie = c.id_categorie
-            WHERE a.id_article = :id AND a.statut = 'Publie'";
+            WHERE a.id_article = :id"
+         . ($public ? " AND a.statut = 'Publie' AND (u.banni IS NULL OR u.banni = false)" : "");
     return executeSelect($sql, ["id" => $id], true);
+}
+
+// Adresses des articles publiés (sitemap)
+function findArticlesPourMoteurs(): array {
+    return executeSelect(
+        "SELECT a.id_article, a.titre, a.contenu, a.image, a.date_publication
+         FROM article a
+         INNER JOIN utilisateur u ON a.id_utilisateur = u.id_utilisateur
+         INNER JOIN article_categorie ac ON a.id_article = ac.id_article
+         WHERE a.statut = 'Publie' AND (u.banni IS NULL OR u.banni = false)
+         ORDER BY a.date_publication DESC
+         LIMIT 5000"
+    );
+}
+
+// "%" et "_" tapés dans une recherche restent de simples caractères.
+function motif(string $recherche): string {
+    return "%" . addcslashes($recherche, "\\%_") . "%";
 }
 
 // Construit la clause WHERE + les paramètres des filtres publics
@@ -73,8 +49,7 @@ function _filtresArticles(array $filtres, array &$params): string {
     }
     if (!empty($filtres["q"])) {
         $where .= " AND (a.titre ILIKE :q_titre OR a.contenu ILIKE :q_contenu)";
-        $params["q_titre"]   = "%" . $filtres["q"] . "%";
-        $params["q_contenu"] = "%" . $filtres["q"] . "%";
+        $params["q_titre"] = $params["q_contenu"] = motif($filtres["q"]);
     }
     return $where;
 }
@@ -112,15 +87,14 @@ function addArticle(array $article, int $id_categorie): void {
     $sql = "INSERT INTO article (titre, contenu, image, statut, id_utilisateur)
             VALUES (:titre, :contenu, :image, :statut, :id_utilisateur)
             RETURNING id_article";
-    $res        = executeSelect($sql, $article, true);
-    $id_article = $res['id_article'];
-
-    $sql_cat = "INSERT INTO article_categorie (id_article, id_categorie)
-                VALUES (:id_article, :id_categorie)";
-    executeUpdate($sql_cat, [
-        'id_article'   => $id_article,
-        'id_categorie' => $id_categorie,
-    ]);
+    // L'article et sa catégorie vont ensemble : sans catégorie, il serait introuvable.
+    transaction(function () use ($sql, $article, $id_categorie) {
+        $res = executeSelect($sql, $article, true);
+        executeUpdate(
+            "INSERT INTO article_categorie (id_article, id_categorie) VALUES (:id_article, :id_categorie)",
+            ["id_article" => $res["id_article"], "id_categorie" => $id_categorie]
+        );
+    });
 
     require_once(ROOT . "/models/notificationModel.php");
     notifierAdmins(
@@ -131,37 +105,39 @@ function addArticle(array $article, int $id_categorie): void {
 }
 
 function updateArticle(array $data, int $id_categorie): void {
-    $sql = "UPDATE article
-            SET titre = :titre, contenu = :contenu, image = :image, statut = 'En attente'
-            WHERE id_article = :id_article";
-    executeUpdate($sql, [
-        "titre"      => $data["titre"],
-        "contenu"    => $data["contenu"],
-        "image"      => $data["image"],
-        "id_article" => $data["id_article"],
-    ]);
-
-    $sql_cat = "UPDATE article_categorie
-                SET id_categorie = :id_categorie
-                WHERE id_article = :id_article";
-    executeUpdate($sql_cat, [
-        "id_categorie" => $id_categorie,
-        "id_article"   => $data["id_article"],
-    ]);
+    transaction(function () use ($data, $id_categorie) {
+        executeUpdate(
+            "UPDATE article
+             SET titre = :titre, contenu = :contenu, image = :image, statut = 'En attente'
+             WHERE id_article = :id_article",
+            [
+                "titre"      => $data["titre"],
+                "contenu"    => $data["contenu"],
+                "image"      => $data["image"],
+                "id_article" => $data["id_article"],
+            ]
+        );
+        executeUpdate(
+            "UPDATE article_categorie SET id_categorie = :id_categorie WHERE id_article = :id_article",
+            ["id_categorie" => $id_categorie, "id_article" => $data["id_article"]]
+        );
+    });
 }
 
 function updateStatutArticle(int $id, string $statut): void {
     $avant = executeSelect(
-        "SELECT titre, id_utilisateur FROM article WHERE id_article = :id",
+        "SELECT titre, statut, id_utilisateur FROM article WHERE id_article = :id",
         ["id" => $id],
         true
     );
+
+    if (!$avant || $avant["statut"] === $statut) return;
 
     $sql = "UPDATE article SET statut = :statut WHERE id_article = :id";
     executeUpdate($sql, ["statut" => $statut, "id" => $id]);
 
     // Notifie l'auteur quand son article change de statut
-    if ($avant) {
+    if ((int)$avant["id_utilisateur"] !== (int)($_SESSION["user"]["id_utilisateur"] ?? 0)) {
         require_once(ROOT . "/models/notificationModel.php");
         $titre  = $avant["titre"];
         $auteur = (int)$avant["id_utilisateur"];
@@ -176,8 +152,16 @@ function updateStatutArticle(int $id, string $statut): void {
 }
 
 function deleteArticle(int $id): void {
-    $sql = "DELETE FROM article WHERE id_article = :id";
-    executeUpdate($sql, ["id" => $id]);
+    transaction(function () use ($id) {
+        // La table jaime n'est pas reliée aux articles : on retire ses lignes à la main.
+        executeUpdate(
+            "DELETE FROM jaime
+             WHERE (type = 'article' AND id_cible = :id1)
+                OR (type = 'commentaire' AND id_cible IN (SELECT id_commentaire FROM commentaire WHERE id_article = :id2))",
+            ["id1" => $id, "id2" => $id]
+        );
+        executeUpdate("DELETE FROM article WHERE id_article = :id", ["id" => $id]);
+    });
 }
 
 // ── SIGNALEMENT ──
@@ -215,7 +199,7 @@ function signalerArticle(int $id_article, int $id_utilisateur): void {
 // ── RECHERCHE 
 
 function searchGlobal(string $query): array {
-    $q = '%' . $query . '%';
+    $q = motif($query);
     $articles = executeSelect(
         "SELECT id_article, titre, statut FROM article WHERE titre ILIKE :q LIMIT 5",
         ['q' => $q]
@@ -258,7 +242,7 @@ function findArticlesPubliesPagines(int $page = 1, int $parPage = 6, array $filt
     $where  = _filtresArticles($filtres, $params);
     $params["limit"]  = $parPage;
     $params["offset"] = $offset;
-    $sql = "SELECT a.*, u.nom as utilisateur_nom, c.libelle as categorie_nom,
+    $sql = "SELECT a.*, TRIM(u.prenom || ' ' || u.nom) as utilisateur_nom, c.libelle as categorie_nom,
             (SELECT COUNT(*) FROM commentaire WHERE id_article = a.id_article) as nb_commentaires,
             (SELECT COUNT(*) FROM jaime WHERE type = 'article' AND id_cible = a.id_article) as nb_jaimes
             FROM article a

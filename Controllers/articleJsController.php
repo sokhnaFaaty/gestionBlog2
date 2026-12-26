@@ -15,55 +15,17 @@ if (!in_array($action, $actionsPubliques)) {
     authJson();
 }
 
-/**
- * Traite l'image envoyée en FormData (un fichier ne peut pas transiter en JSON).
- * Renvoie le nom du fichier enregistré, ou null + un message dans $erreur.
- */
-$uploadImage = function (?string &$erreur): ?string {
-    $erreur = null;
-
-    if (!isset($_FILES["image"]) || $_FILES["image"]["error"] !== UPLOAD_ERR_OK) {
-        return null;
-    }
-
-    $extension  = strtolower(pathinfo($_FILES["image"]["name"], PATHINFO_EXTENSION));
-    $autorisees = ["jpg", "jpeg", "png", "webp", "gif"];
-    $mimeReel   = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES["image"]["tmp_name"]);
-    $mimes      = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-
-    if ($_FILES["image"]["size"] > 2 * 1024 * 1024) {
-        $erreur = "Image trop lourde (2 Mo maximum).";
-        return null;
-    }
-
-    if (!in_array($extension, $autorisees) || !in_array($mimeReel, $mimes)) {
-        $erreur = "Format invalide (JPG, JPEG, PNG, WEBP, GIF uniquement).";
-        return null;
-    }
-
-    $nom     = time() . "_" . uniqid() . "." . $extension;
-    $dossier = ROOT . "/public/uploads/";
-    if (!is_dir($dossier)) mkdir($dossier, 0755, true);
-
-    if (!move_uploaded_file($_FILES["image"]["tmp_name"], $dossier . $nom)) {
-        $erreur = "Erreur lors du déplacement de l'image.";
-        return null;
-    }
-    return $nom;
-};
-
-// Supprime une image déjà déplacée quand la validation échoue après coup
-$supprimerUpload = function (?string $image): void {
-    if ($image && is_file(ROOT . "/public/uploads/" . $image)) {
-        unlink(ROOT . "/public/uploads/" . $image);
-    }
+// La catégorie choisie doit exister
+$erreurCategorie = function (array $datas, array $errors): array {
+    if (isset($errors["categorie_id"]) || findCategorieById((int)$datas["categorie_id"])) return [];
+    return ["categorie_id" => "Choisissez une catégorie de la liste."];
 };
 
 // ── LECTURE ──
 
 // Accueil public : articles publiés, paginés
 $home = function () {
-    $page    = max(1, (int)($_GET["page"] ?? 1));
+    $page    = numeroPage();
     $parPage = 3;
     $total   = countArticlesPublies();
 
@@ -80,7 +42,7 @@ $home = function () {
 $liste = function () {
     hasRoleJson("auteur", "admin");
 
-    $page    = max(1, (int)($_GET["page"] ?? 1));
+    $page    = numeroPage();
     $parPage = 6;
     $total   = countAllArticles();
 
@@ -134,33 +96,30 @@ $edition = function () {
 
 // ── ÉCRITURE (auteur) ──
 
-$add = function () use ($uploadImage, $supprimerUpload) {
+$add = function () use ($erreurCategorie) {
     hasRoleJson("auteur", "admin");
     requirePost();
 
     $datas  = jsonInput();
     $errors = validations($datas, [
-        "titre"        => "required",
-        "contenu"      => "required",
+        "titre"        => "required|max:255",
+        "contenu"      => "required|max:100000",
         "categorie_id" => "required",
     ]);
 
-    $erreurImage = null;
-    $image       = $uploadImage($erreurImage);
+    $errors += $erreurCategorie($datas, $errors);
 
-    if ($erreurImage) {
-        $errors["image"] = $erreurImage;
-    } elseif (!$image) {
-        $errors["image"] = "Une photo de couverture est obligatoire.";
+    // L'image n'est enregistrée que si le reste est bon : pas de fichier orphelin
+    $image = validate($errors) ? enregistrerImage($erreurImage) : null;
+    if (validate($errors) && !$image) {
+        $errors["image"] = $erreurImage ?? "Une photo de couverture est obligatoire.";
     }
-
     if (!validate($errors)) {
-        $supprimerUpload($image); // pas d'image orpheline sur le disque
         loadJson(["success" => false, "errors" => $errors], 422);
     }
 
     addArticle([
-        "titre"          => $datas["titre"],
+        "titre"          => trim($datas["titre"]),
         "image"          => $image,
         "contenu"        => $datas["contenu"],
         "statut"         => "En attente",
@@ -174,7 +133,7 @@ $add = function () use ($uploadImage, $supprimerUpload) {
     ]);
 };
 
-$edit = function () use ($uploadImage, $supprimerUpload) {
+$edit = function () use ($erreurCategorie) {
     hasRoleJson("auteur", "admin");
     requirePost();
 
@@ -190,25 +149,24 @@ $edit = function () use ($uploadImage, $supprimerUpload) {
     }
 
     $errors = validations($datas, [
-        "titre"        => "required",
-        "contenu"      => "required",
+        "titre"        => "required|max:255",
+        "contenu"      => "required|max:100000",
         "categorie_id" => "required",
     ]);
 
+    $errors += $erreurCategorie($datas, $errors);
+
     // L'image est facultative en modification : on garde l'ancienne si rien n'est envoyé
-    $erreurImage = null;
-    $nouvelle    = $uploadImage($erreurImage);
-    if ($erreurImage) {
+    $nouvelle = validate($errors) ? enregistrerImage($erreurImage) : null;
+    if (!empty($erreurImage)) {
         $errors["image"] = $erreurImage;
     }
-
     if (!validate($errors)) {
-        $supprimerUpload($nouvelle);
         loadJson(["success" => false, "errors" => $errors], 422);
     }
 
     updateArticle([
-        "titre"      => $datas["titre"],
+        "titre"      => trim($datas["titre"]),
         "contenu"    => $datas["contenu"],
         "image"      => $nouvelle ?: $article["image"],
         "id_article" => $id,
@@ -243,8 +201,8 @@ $signaler = function () {
     requirePost();
 
     $id = (int)(jsonInput()["id_article"] ?? 0);
-    if (!$id) {
-        loadJson(["success" => false, "message" => "Article non précisé"], 400);
+    if (!$id || !findArticleById($id)) {
+        loadJson(["success" => false, "message" => "Article introuvable"], 404);
     }
 
     signalerArticle($id, $_SESSION["user"]["id_utilisateur"]);
@@ -257,7 +215,7 @@ $listeAdmin = function () {
     hasRoleJson("admin");
 
     $statut  = $_GET["statut"] ?? null;
-    $page    = max(1, (int)($_GET["page"] ?? 1));
+    $page    = numeroPage();
     $parPage = 6;
     $total   = countAllArticlesAdmin($statut);
 

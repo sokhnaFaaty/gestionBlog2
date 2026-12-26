@@ -10,7 +10,7 @@ auth();
 
 $listeAuteurs = function () {
     if (!hasRole("admin")) redirectTo("article", "home");
-    $page     = (int)($_GET["page"] ?? 1);
+    $page     = numeroPage();
     $parPage  = 6;
     $total    = countAllAuteurs();
     $auteurs  = findAllAuteursPagines($page, $parPage);
@@ -23,14 +23,14 @@ $listeAuteurs = function () {
 
 $banirAuteur = function () {
     if (!hasRole("admin")) redirectTo("article", "home");
-    $id = (int)$_POST["id_utilisateur"];
+    $id = (int)($_POST["id_utilisateur"] ?? 0);
     toggleBanAuteur($id);
     redirectTo("utilisateur", "listeAuteurs");
 };
 
 $listeAdmins = function () {
     if (!hasRole("admin")) redirectTo("article", "home");
-    $page     = (int)($_GET["page"] ?? 1);
+    $page     = numeroPage();
     $parPage  = 6;
     $total    = countAllAdmins();
     $admins   = findAllAdminsPagines($page, $parPage);
@@ -46,16 +46,12 @@ $addAdmin = function () {
     $errors = [];
 
     if (isset($_POST["btn_ajouter_admin"])) {
-        $rules = [
-            "nom"      => "required|string",
-            "prenom"   => "required|string",
-            "email"    => "required|email|unique",
-            "password" => "required",
-        ];
-        $errors = validations($_POST, $rules, "emailAdminExiste");
+        require_once ROOT . "/models/authModel.php";
+        $errors = validations($_POST, REGLES_COMPTE, "emailExists");
 
         if (validate($errors)) {
             addAdmin($_POST);
+            flash("Administrateur ajouté.");
             redirectTo("utilisateur", "listeAdmins");
         }
     }
@@ -70,7 +66,11 @@ $supprimerAdmin = function () {
     $idConnecte = (int)($_SESSION["user"]["id_utilisateur"] ?? 0);
 
     if ($id && $id !== $idConnecte) {
-        deleteAdmin($id);
+        if (deleteAdmin($id)) {
+            flash("Administrateur supprimé.");
+        } else {
+            flash("Ce compte a encore des articles : il faut les supprimer avant.", false);
+        }
     }
     redirectTo("utilisateur", "listeAdmins");
 };
@@ -78,7 +78,7 @@ $supprimerAdmin = function () {
 $listeNewsletters = function () {
     if (!hasRole("admin")) redirectTo("article", "home");
     require_once ROOT . "/models/newsletterModel.php";
-    $page        = (int)($_GET["page"] ?? 1);
+    $page        = numeroPage();
     $parPage     = 6;
     $total       = countAllNewsletters();
     $newsletters = findNewslettersEmailsPagines($page, $parPage);
@@ -88,6 +88,21 @@ $listeNewsletters = function () {
         "parPage"     => $parPage,
         "total"       => $total,
         "totalPages"  => ceil($total / $parPage),
+    ], "side");
+};
+
+// Messages envoyés par la page Contact
+$messages = function () {
+    if (!hasRole("admin")) redirectTo("article", "home");
+    require_once ROOT . "/models/contactModel.php";
+    $page    = numeroPage();
+    $parPage = 6;
+    $total   = countTable("contact");
+    loadView("utilisateurs/messages", [
+        "messages"   => findContactsPagines($page, $parPage),
+        "page"       => $page,
+        "total"      => $total,
+        "totalPages" => (int)ceil($total / $parPage),
     ], "side");
 };
 
@@ -119,6 +134,7 @@ $actions = [
     "addAdmin"       => $addAdmin,
     "supprimerAdmin" => $supprimerAdmin,
     "listeNewsletters" => $listeNewsletters,
+    "messages"       => $messages,
 ];
 
 if (array_key_exists($action, $actions)) {

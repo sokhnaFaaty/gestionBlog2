@@ -57,8 +57,8 @@
 
             <!-- Mot de passe -->
             <div>
-                <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">Mot de passe</label>
-                <input type="password" name="password" id="password"
+                <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">Mot de passe (8 caractères minimum)</label>
+                <input type="password" name="password" id="password" autocomplete="new-password" minlength="8" maxlength="72"
                        placeholder="••••••••"
                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition">
                 <?php if (isset($errors['password'])): ?>
@@ -75,7 +75,7 @@
             </div>
 
             <div class="flex items-center justify-between pt-4 border-t border-gray-100">
-                <a href="<?= path('utilisateur', 'listeAuteurs') ?>"
+                <a href="<?= path('utilisateur', 'listeAdmins') ?>"
                    class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
                     Annuler
                 </a>

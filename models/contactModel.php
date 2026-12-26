@@ -16,15 +16,17 @@ function addContact(array $data): bool {
     notifierAdmins(
         "contact",
         "Nouveau message de contact : « " . ($data['sujet'] ?? 'Sans sujet') . " »",
-        null
+        path("utilisateur", "messages")
     );
     return true;
 }
 
-// Liste des messages (pour une future page admin)
-function findAllContacts(): array {
-    $sql = "SELECT * FROM contact ORDER BY date_envoi DESC";
-    return executeSelect($sql);
+// Messages reçus (admin)
+function findContactsPagines(int $page = 1, int $parPage = 6): array {
+    return executeSelect(
+        "SELECT * FROM contact ORDER BY date_envoi DESC LIMIT :limit OFFSET :offset",
+        ["limit" => $parPage, "offset" => ($page - 1) * $parPage]
+    );
 }
 
 // ── Statistiques pour la page "À propos"

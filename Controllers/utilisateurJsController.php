@@ -12,7 +12,7 @@ hasRoleJson("admin");
 // ── AUTEURS ──
 
 $listeAuteurs = function () {
-    $page    = max(1, (int)($_GET["page"] ?? 1));
+    $page    = numeroPage();
     $parPage = 6;
     $total   = countAllAuteurs();
 
@@ -41,7 +41,7 @@ $banirAuteur = function () {
 // ── ADMINS ──
 
 $listeAdmins = function () {
-    $page    = max(1, (int)($_GET["page"] ?? 1));
+    $page    = numeroPage();
     $parPage = 6;
     $total   = countAllAdmins();
 
@@ -58,13 +58,8 @@ $addAdmin = function () {
     requirePost();
 
     $datas  = jsonInput();
-    $rules  = [
-        "nom"      => "required|string",
-        "prenom"   => "required|string",
-        "email"    => "required|email|unique",
-        "password" => "required",
-    ];
-    $errors = validations($datas, $rules, "emailAdminExiste");
+    require_once ROOT . "/models/authModel.php";
+    $errors = validations($datas, REGLES_COMPTE, "emailExists");
 
     if (!validate($errors)) {
         loadJson(["success" => false, "errors" => $errors], 422);
@@ -91,7 +86,12 @@ $supprimerAdmin = function () {
         ], 409);
     }
 
-    deleteAdmin($id);
+    if (!deleteAdmin($id)) {
+        loadJson([
+            "success" => false,
+            "message" => "Compte introuvable, ou qui a encore des articles.",
+        ], 409);
+    }
     loadJson(["success" => true, "message" => "Administrateur supprimé."]);
 };
 

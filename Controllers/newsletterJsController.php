@@ -12,11 +12,15 @@ $subscribe = function () {
 
     $email = trim(jsonInput()["email"] ?? "");
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
         loadJson([
             "success" => false,
             "errors"  => ["email" => "L'adresse email n'est pas valide."],
         ], 422);
+    }
+
+    if (!envoiAutorise("newsletter")) {
+        loadJson(["success" => false, "message" => "Trop d'envois. Réessayez dans une heure."], 429);
     }
 
     inscrireNewsletter($email);

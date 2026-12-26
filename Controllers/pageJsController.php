@@ -28,15 +28,19 @@ $contact = function () {
 
     $datas  = jsonInput();
     $rules  = [
-        "nom"     => "required",
-        "email"   => "required|email",
-        "sujet"   => "required",
-        "message" => "required",
+        "nom"     => "required|max:150",
+        "email"   => "required|email|max:150",
+        "sujet"   => "required|max:200",
+        "message" => "required|max:5000",
     ];
     $errors = validations($datas, $rules);
 
     if (!validate($errors)) {
         loadJson(["success" => false, "errors" => $errors], 422);
+    }
+
+    if (!envoiAutorise("contact")) {
+        loadJson(["success" => false, "message" => "Trop de messages envoyés. Réessayez dans une heure."], 429);
     }
 
     $ok = addContact([

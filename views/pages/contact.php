@@ -13,21 +13,7 @@
     <!-- Coordonnées -->
     <div class="lg:col-span-2 space-y-4">
         <div class="w-full h-44 rounded-xl overflow-hidden shadow-sm border border-gray-200">
-            <img src="<?= WEBROOT ?>uploads/contact-illustration.jpg" alt="Contactez Plume &amp; Clic" class="w-full h-full object-cover">
-        </div>
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex items-start gap-4">
-            <div class="w-11 h-11 rounded-lg bg-indigo-50 text-[#1A237E] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-envelope"></i></div>
-            <div>
-                <p class="text-xs text-gray-400 uppercase font-semibold tracking-wide">Email</p>
-                <p class="text-sm text-gray-700 font-medium">contact@ges-blog.fr</p>
-            </div>
-        </div>
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex items-start gap-4">
-            <div class="w-11 h-11 rounded-lg bg-indigo-50 text-[#1A237E] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-phone"></i></div>
-            <div>
-                <p class="text-xs text-gray-400 uppercase font-semibold tracking-wide">Téléphone</p>
-                <p class="text-sm text-gray-700 font-medium">+221 77 000 00 00</p>
-            </div>
+            <img src="<?= WEBROOT ?>assets/images/contact.jpg" alt="Contactez Plume &amp; Clic" class="w-full h-full object-cover">
         </div>
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex items-start gap-4">
             <div class="w-11 h-11 rounded-lg bg-indigo-50 text-[#1A237E] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-location-dot"></i></div>
@@ -36,13 +22,11 @@
                 <p class="text-sm text-gray-700 font-medium">Dakar, Sénégal</p>
             </div>
         </div>
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
-            <p class="text-xs text-gray-400 uppercase font-semibold tracking-wide mb-3">Suivez-nous</p>
-            <div class="flex gap-3">
-                <a href="#" class="w-9 h-9 rounded-full bg-[#1A237E] hover:bg-[#141A5F] text-white flex items-center justify-center transition"><i class="fa-brands fa-x-twitter"></i></a>
-                <a href="#" class="w-9 h-9 rounded-full bg-[#1A237E] hover:bg-[#141A5F] text-white flex items-center justify-center transition"><i class="fa-brands fa-instagram"></i></a>
-                <a href="#" class="w-9 h-9 rounded-full bg-[#1A237E] hover:bg-[#141A5F] text-white flex items-center justify-center transition"><i class="fa-brands fa-facebook-f"></i></a>
-                <a href="#" class="w-9 h-9 rounded-full bg-[#1A237E] hover:bg-[#141A5F] text-white flex items-center justify-center transition"><i class="fa-brands fa-linkedin-in"></i></a>
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex items-start gap-4">
+            <div class="w-11 h-11 rounded-lg bg-indigo-50 text-[#1A237E] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-clock"></i></div>
+            <div>
+                <p class="text-xs text-gray-400 uppercase font-semibold tracking-wide">Réponse</p>
+                <p class="text-sm text-gray-700 font-medium">Sous 48 h, par email</p>
             </div>
         </div>
     </div>
@@ -63,27 +47,27 @@
             <form action="<?= path('page', 'contact') ?>" method="POST" class="space-y-5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nom complet</label>
-                        <input type="text" name="nom" value="<?= htmlspecialchars($_POST['nom'] ?? '') ?>" placeholder="Votre nom"
+                        <label for="nom" class="block text-sm font-medium text-gray-700 mb-1">Nom complet</label>
+                        <input type="text" id="nom" name="nom" maxlength="150" autocomplete="name" required value="<?= htmlspecialchars($_POST['nom'] ?? '') ?>" placeholder="Votre nom"
                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition">
                         <span class="text-red-600 text-xs"><?= $errors['nom'] ?? '' ?></span>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                        <input type="text" name="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" placeholder="vous@exemple.fr"
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="email" name="email" maxlength="150" autocomplete="email" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" placeholder="vous@exemple.fr"
                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition">
                         <span class="text-red-600 text-xs"><?= $errors['email'] ?? '' ?></span>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Sujet</label>
-                    <input type="text" name="sujet" value="<?= htmlspecialchars($_POST['sujet'] ?? '') ?>" placeholder="Objet de votre message"
+                    <label for="sujet" class="block text-sm font-medium text-gray-700 mb-1">Sujet</label>
+                    <input type="text" id="sujet" name="sujet" maxlength="200" required value="<?= htmlspecialchars($_POST['sujet'] ?? '') ?>" placeholder="Objet de votre message"
                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition">
                     <span class="text-red-600 text-xs"><?= $errors['sujet'] ?? '' ?></span>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
-                    <textarea name="message" rows="5" placeholder="Écrivez votre message ici..."
+                    <label for="message" class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                    <textarea id="message" name="message" maxlength="5000" required rows="5" placeholder="Écrivez votre message ici..."
                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition resize-none"><?= htmlspecialchars($_POST['message'] ?? '') ?></textarea>
                     <span class="text-red-600 text-xs"><?= $errors['message'] ?? '' ?></span>
                 </div>
@@ -108,7 +92,7 @@
                 <span class="text-sm font-semibold text-gray-800">Comment devenir auteur sur Plume &amp; Clic ?</span>
                 <i class="fa-solid fa-chevron-down text-gray-400 transition-transform"></i>
             </button>
-            <div class="hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">Créez un compte, puis contactez-nous via ce formulaire pour demander le rôle auteur. Notre équipe étudie votre demande.</div>
+            <div class="hidden px-5 pb-4 text-sm text-gray-500 leading-relaxed">Choisissez « Auteur » en créant votre compte, puis écrivez votre article. Notre équipe le relit avant sa mise en ligne.</div>
         </div>
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-5 py-4 text-left">

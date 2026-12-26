@@ -7,8 +7,8 @@ $aDesFiltres    = $auteurFiltre || $categorieFiltre || $recherche !== "";
 ?>
 <?php if (!isConnected()): ?>
 <div class="bg-[#1A237E] text-white py-12 px-4 rounded-2xl mb-10 text-center shadow-lg">
-    <h1 class="text-3xl font-bold mb-3">Bienvenue sur Plume &amp; Clic</h1>
-    <p class="text-indigo-100 mb-6 text-sm">Lisez nos articles et rejoignez la communauté pour commenter et interagir.</p>
+    <h1 class="text-3xl font-bold mb-3">Plume &amp; Clic, le blog où chacun peut écrire</h1>
+    <p class="text-indigo-100 mb-6 text-sm">Technologie, culture, idées : lisez les articles de nos auteurs et rejoignez la communauté pour commenter.</p>
     <div class="flex justify-center gap-4">
         <a href="<?= path('auth', 'register') ?>"
            class="px-6 py-2.5 bg-white text-[#1A237E]  font-semibold rounded-lg hover:bg-indigo-50 transition text-sm">
@@ -32,11 +32,11 @@ $aDesFiltres    = $auteurFiltre || $categorieFiltre || $recherche !== "";
             <div class="relative sm:col-span-2 lg:col-span-1">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
                 <input type="text" name="q" value="<?= htmlspecialchars($recherche) ?>"
-                       placeholder="Rechercher un article..."
+                       placeholder="Rechercher un article..." aria-label="Rechercher un article" maxlength="100"
                        class="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition">
             </div>
 
-            <select name="auteur"
+            <select name="auteur" aria-label="Filtrer par auteur"
                     class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition">
                 <option value="">Tous les auteurs</option>
                 <?php foreach (($auteurs ?? []) as $a): ?>
@@ -47,7 +47,7 @@ $aDesFiltres    = $auteurFiltre || $categorieFiltre || $recherche !== "";
                 <?php endforeach; ?>
             </select>
 
-            <select name="categorie"
+            <select name="categorie" aria-label="Filtrer par catégorie"
                     class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition">
                 <option value="">Toutes les catégories</option>
                 <?php foreach (($categories ?? []) as $c): ?>
@@ -103,7 +103,7 @@ $aDesFiltres    = $auteurFiltre || $categorieFiltre || $recherche !== "";
                             <?= htmlspecialchars($article['categorie_nom']) ?>
                         </span>
                         <h3 class="text-lg font-semibold text-gray-900">
-                            <a href="<?= path('article', 'voir', ['id' => $article['id_article']]) ?>"
+                            <a href="<?= WEBROOT . cheminArticle($article) ?>"
                                class="hover:text-[#1A237E] transition">
                                 <?= htmlspecialchars($article['titre']) ?>
                             </a>
@@ -115,12 +115,12 @@ $aDesFiltres    = $auteurFiltre || $categorieFiltre || $recherche !== "";
                             · <i class="fa-solid fa-heart text-red-400"></i> <?= (int)$article['nb_jaimes'] ?>
                         </p>
                         <p class="text-sm text-gray-600 mt-3 line-clamp-2">
-                            <?= htmlspecialchars(substr($article['contenu'], 0, 200)) ?>…
+                            <?= htmlspecialchars(extrait($article['contenu'], 200)) ?>
                         </p>
                     </div>
                 </div>
                 <div class="mt-4">
-                    <a href="<?= path('article', 'voir', ['id' => $article['id_article']]) ?>"
+                    <a aria-label="Lire la suite : <?= htmlspecialchars($article['titre']) ?>" href="<?= WEBROOT . cheminArticle($article) ?>"
                        class="text-sm font-medium text-[#1A237E]  hover:text-[#141A5F] transition">
                         Lire la suite <i class="fa-solid fa-arrow-right ml-1"></i>
                     </a>

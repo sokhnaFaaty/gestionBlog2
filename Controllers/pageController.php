@@ -1,5 +1,6 @@
 <?php
 require_once ROOT . "/models/contactModel.php";
+require_once ROOT . "/config/seo.php";
 
 // ── PAGE À PROPOS (publique)
 
@@ -10,7 +11,10 @@ $apropos = function () {
         "categories"   => countTable("categorie"),
         "commentaires" => countTable("commentaire"),
     ];
-    loadView("pages/apropos", ["stats" => $stats], "base");
+    loadView("pages/apropos", [
+        "stats" => $stats,
+        "seo"   => seoPage("page/apropos", "À propos : le blog où chacun peut écrire", "Plume & Clic est un blog participatif né au Sénégal : les auteurs publient, l'équipe relit chaque article et les lecteurs commentent.", "AboutPage"),
+    ], "base");
 };
 
 // ── PAGE CONTACT (publique)
@@ -20,12 +24,16 @@ $contact = function () {
 
     if (isset($_POST["btn_contact"])) {
         $rules = [
-            "nom"     => "required",
-            "email"   => "required|email",
-            "sujet"   => "required",
-            "message" => "required",
+            "nom"     => "required|max:150",
+            "email"   => "required|email|max:150",
+            "sujet"   => "required|max:200",
+            "message" => "required|max:5000",
         ];
         $errors = validations($_POST, $rules);
+
+        if (validate($errors) && !envoiAutorise("contact")) {
+            $errors["message"] = "Trop de messages envoyés. Réessayez dans une heure.";
+        }
 
         if (validate($errors)) {
             addContact([
@@ -47,6 +55,7 @@ $contact = function () {
     loadView("pages/contact", [
         "errors"  => $errors,
         "success" => $success,
+        "seo"     => seoPage("page/contact", "Nous contacter", "Une question, une idée d'article ou un partenariat ? Écrivez à l'équipe de Plume & Clic, le blog participatif sénégalais.", "ContactPage"),
     ], "base");
 };
 

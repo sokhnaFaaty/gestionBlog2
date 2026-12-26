@@ -98,7 +98,7 @@
                     </span>
                 </td>
                 <td class="px-6 py-4 text-right space-x-2">
-                    <a href="/article/edit?id=${article.id_article}"
+                    <a href="<?= WEBROOT ?>article/edit?id=${article.id_article}"
                        class="text-[#1A237E] hover:text-[#141A5F] font-medium transition">Modifier</a>
                 </td>
             </tr>`;
@@ -125,7 +125,7 @@
                         <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${classeStatut(article.statut)}">
                             ${echapper(article.statut)}
                         </span>
-                        <a href="/article/edit?id=${article.id_article}"
+                        <a href="<?= WEBROOT ?>article/edit?id=${article.id_article}"
                            class="text-sm text-[#1A237E] hover:text-[#141A5F] font-medium transition">
                             <i class="fa-solid fa-pen mr-1"></i>Modifier
                         </a>
@@ -163,10 +163,10 @@
     }
 
     function chargerArticles(page = 1) {
-        fetch(`/articlejs/liste?page=${page}`)
+        fetch(`<?= WEBROOT ?>articlejs/liste?page=${page}`)
             .then(response => {
                 if (response.status === 401) {
-                    window.location.href = "/auth/login";
+                    window.location.href = "<?= path('auth', 'login') ?>";
                     return;
                 }
                 if (!response.ok) {

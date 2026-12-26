@@ -20,6 +20,13 @@ $basculer = function () {
         loadJson(["success" => false, "message" => "Requête invalide"], 400);
     }
 
+    // On n'aime que ce qui existe et qui est en ligne
+    require_once ROOT . "/models/articleModel.php";
+    require_once ROOT . "/models/commentaireModel.php";
+    if (!($type === "article" ? findArticleById($id) : findCommentairePublic($id))) {
+        loadJson(["success" => false, "message" => "Contenu introuvable"], 404);
+    }
+
     $resultat = basculerJaime($type, $id, (int)$_SESSION["user"]["id_utilisateur"]);
 
     loadJson([

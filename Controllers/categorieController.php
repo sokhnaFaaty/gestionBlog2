@@ -10,7 +10,7 @@ $action = $_REQUEST["action"] ?? "liste";
 $liste = function () {
     if (!hasRole("admin")) redirectTo("article", "home");
 
-    $page       = (int)($_GET["page"] ?? 1);
+    $page       = numeroPage();
     $parPage    = 6;
     $total      = countAllCategories();
     $categories = findAllCategoriesPaginees($page, $parPage);
@@ -20,6 +20,8 @@ $liste = function () {
         $libelle = trim($_POST["libelle"] ?? "");
         if ($libelle === "") {
             $errors["libelle"] = "Le nom de la catégorie est obligatoire.";
+        } elseif (mb_strlen($libelle) > 100) {
+            $errors["libelle"] = "100 caractères maximum.";
         } elseif (categorieLibelleExiste($libelle)) {
             $errors["libelle"] = "Cette catégorie existe déjà.";
         } else {
@@ -51,6 +53,8 @@ $edit = function () {
         $libelle = trim($_POST["libelle"] ?? "");
         if ($libelle === "") {
             $errors["libelle"] = "Le nom de la catégorie est obligatoire.";
+        } elseif (mb_strlen($libelle) > 100) {
+            $errors["libelle"] = "100 caractères maximum.";
         } elseif (categorieLibelleExiste($libelle, $id)) {
             $errors["libelle"] = "Cette catégorie existe déjà.";
         } else {

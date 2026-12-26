@@ -19,8 +19,8 @@ if (!in_array($action, $actionsPubliques)) {
 
 $parArticle = function () {
     $id = (int)($_GET["id_article"] ?? 0);
-    if (!$id) {
-        loadJson(["success" => false, "message" => "Article non précisé"], 400);
+    if (!$id || !findArticleById($id)) {
+        loadJson(["success" => false, "message" => "Article introuvable"], 404);
     }
 
     loadJson([
@@ -38,16 +38,19 @@ $ajouter = function () {
 
     $datas  = jsonInput();
     $id     = (int)($datas["id_article"] ?? 0);
-    $errors = validations($datas, ["contenu" => "required"]);
+    $errors = validations($datas, ["contenu" => "required|max:2000"]);
 
-    if (!$id) {
-        loadJson(["success" => false, "message" => "Article non précisé"], 400);
+    if (!$id || !findArticleById($id)) {
+        loadJson(["success" => false, "message" => "Article introuvable"], 404);
     }
     if (!validate($errors)) {
         loadJson(["success" => false, "errors" => $errors], 422);
     }
+    if (!envoiAutorise("commentaire|" . $_SESSION["user"]["id_utilisateur"], 10, 600)) {
+        loadJson(["success" => false, "message" => "Vous commentez très vite ! Patientez quelques minutes."], 429);
+    }
 
-    addCommentaire($id, $_SESSION["user"]["id_utilisateur"], $datas["contenu"]);
+    addCommentaire($id, $_SESSION["user"]["id_utilisateur"], trim($datas["contenu"]));
 
     // On renvoie la liste à jour : le JS n'a plus qu'à réafficher
     loadJson([
@@ -68,10 +71,10 @@ $modifier = function () {
     if (!$id_commentaire || !$id_article) {
         loadJson(["success" => false, "message" => "Commentaire non précisé"], 400);
     }
-    if ($contenu === "") {
+    if ($contenu === "" || mb_strlen($contenu) > 2000) {
         loadJson([
             "success" => false,
-            "errors"  => ["contenu" => "Ce champ est obligatoire."],
+            "errors"  => ["contenu" => "Écrivez entre 1 et 2000 caractères."],
         ], 422);
     }
 
@@ -109,8 +112,8 @@ $signaler = function () {
     requirePost();
 
     $id = (int)(jsonInput()["id_commentaire"] ?? 0);
-    if (!$id) {
-        loadJson(["success" => false, "message" => "Commentaire non précisé"], 400);
+    if (!$id || !findCommentairePublic($id)) {
+        loadJson(["success" => false, "message" => "Commentaire introuvable"], 404);
     }
 
     signalerCommentaire($id, $_SESSION["user"]["id_utilisateur"]);
@@ -121,7 +124,11 @@ $signaler = function () {
 
 $signalements = function () {
     hasRoleJson("admin");
-    loadJson(["success" => true, "signalements" => findSignalementsCommentaires()]);
+    loadJson([
+        "success"      => true,
+        "signalements" => findSignalementsCommentairesPagines(numeroPage()),
+        "total"        => countSignalementsCommentaires(),
+    ]);
 };
 
 // Suppression par un admin : pas de filtre sur l'auteur du commentaire
