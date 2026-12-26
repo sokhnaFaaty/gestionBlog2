@@ -13,7 +13,7 @@
         <!-- Titre -->
         <div>
             <label for="titre" class="block text-sm font-semibold text-gray-700 mb-2">Titre</label>
-            <input type="text" name="titre" id="titre"
+            <input type="text" name="titre" id="titre" maxlength="255"
                    value="<?= htmlspecialchars($_POST['titre'] ?? $article['titre']) ?>"
                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition">
             <?php if (isset($errors['titre'])): ?>
@@ -24,7 +24,7 @@
         <!-- Image -->
         <div>
             <label for="image" class="block text-sm font-medium text-gray-700 mb-1">Photo de couverture</label>
-            <input type="file" name="image" id="image" accept="image/*"
+            <input type="file" name="image" id="image" accept="image/jpeg,image/png,image/webp,image/gif"
                    class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-[#1A237E] hover:file:bg-indigo-100 border border-gray-300 rounded-lg p-1.5 focus:ring-2 focus:ring-[#1A237E] outline-none transition">
             <?php if (isset($errors['image'])): ?>
                 <span class="text-red-800 text-xs"><?= $errors['image'] ?></span>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Connexion — Plume &amp; Clic</title>
+<?php require ROOT . "/views/partials/tete.php"; ?>
   <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken()) ?>">
   <script>
   (function () {
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="font-sans antialiased min-h-screen flex items-center justify-center p-3 sm:p-4 relative overflow-hidden bg-[#1A237E]">
+<body class="font-sans antialiased min-h-screen flex items-center justify-center p-3 sm:p-4 relative overflow-x-hidden bg-[#1A237E]">
 
   <!-- Bouton retour à l'accueil (commun aux pages connexion / inscription) -->
   <a href="<?= path('article', 'home') ?>"
@@ -50,14 +50,15 @@
 
   <!-- Image de fond plein écran (légère, optionnelle sur mobile pour la perf) -->
   <div class="absolute inset-0 bg-cover bg-center"
-       role="img" aria-label="Image de fond de la page de connexion"
-       style="background-image:url('<?= WEBROOT ?>uploads/auth.png');"></div>
+       aria-hidden="true"
+       style="background-image:url('<?= WEBROOT ?>assets/images/auth.jpg');"></div>
 
   <!-- Voile dégradé aux couleurs de la marque (lisibilité) -->
   <div class="absolute inset-0 bg-gradient-to-br from-[#1A237E]/90 via-[#1A237E]/70 to-black/80"></div>
 
   <!-- Contenu (carte translucide) au-dessus du fond -->
-  <div class="relative z-10 w-full flex items-center justify-center my-4">
+  <div class="relative z-10 w-full flex flex-col items-center justify-center my-4 pt-14 sm:pt-0">
+    <?php afficherFlash(); ?>
     <?php /** @var string $content */ echo $content; ?>
   </div>
 

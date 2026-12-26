@@ -3,9 +3,9 @@
   <div class="bg-white/85 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/40 w-full max-w-md p-8">
     <!-- Logo / Titre -->
     <div class="text-center mb-8">
-      <div class="text-4xl mb-2 text-[#1A237E]">    <i class="fa-solid fa-book"></i></div>
+      <div class="flex justify-center mb-3 text-[#1A237E]"><?php $classeLogo = 'w-12 h-12'; require ROOT . "/views/partials/logo.php"; ?></div>
       <h1 class="text-2xl font-bold text-gray-900">Plume &amp; Clic</h1>
-      <p class="text-sm text-gray-500 mt-1">Connectez-vous pour accéder au tableau de bord</p>
+      <p class="text-sm text-gray-500 mt-1">Connectez-vous pour écrire et commenter</p>
     </div>
           <?php if (!empty($errors["banned"])): ?>
           <div class="flex items-start gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3 mb-2">
@@ -19,12 +19,11 @@
           <span class="text-red-800 text-sm"> <?= htmlspecialchars($errors["connect"]) ?></span>
           <?php endif; ?>
 
-    <!-- TODO: Remplacer action par le contrôleur PHP d'authentification -->
     <form action="<?= WEBROOT ?>" method="POST" class="space-y-5">
       <!-- Email -->
       <div>
         <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Adresse email</label>
-        <input type="text" name="email" id="email"  value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" 
+        <input type="email" name="email" id="email" autocomplete="username" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" 
                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition"
                placeholder="vous@exemple.fr">
         <span class="text-red-800"> <?=$errors["email"] ?? "" ?></span>
@@ -34,7 +33,7 @@
       <div>
         <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
         <div class="relative">
-          <input type="password" name="password" id="password"
+          <input type="password" name="password" id="password" autocomplete="current-password" required
                  class="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition"
                  placeholder="••••••••">
           <button type="button" data-toggle-password="password"
@@ -55,10 +54,6 @@
       </button>
     </form>
 
-    <!-- Identifiants de démonstration -->
-    <p class="mt-6 text-center text-xs text-gray-400">
-      Démo : admin@gesBlog.fr / password
-    </p>
     <p class="mt-6 text-center text-sm text-gray-500">
   Pas encore de compte ? <a href="<?= path('auth', 'register') ?>" class="text-[#1A237E] hover:underline">S'inscrire</a>
 </p>

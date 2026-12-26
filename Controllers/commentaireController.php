@@ -14,16 +14,20 @@ if (!in_array($action, $actionsPubliques)) {
 // ── ACTIONS LECTEUR / AUTEUR 
 
 $ajouter = function () {
-    $id     = (int)($_POST["id_article"] ?? 0);
-    $rules  = ["contenu" => "required"];
-    $errors = validations($_POST, $rules);
+    $id      = (int)($_POST["id_article"] ?? 0);
+    $article = $id ? findArticleById($id) : false;
+    if (!$article) notFound("Cet article n'existe pas ou n'est plus en ligne");
+
+    $errors = validations($_POST, ["contenu" => "required|max:2000"]);
+    if (validate($errors) && !envoiAutorise("commentaire|" . $_SESSION["user"]["id_utilisateur"], 10, 600)) {
+        $errors["contenu"] = "Vous commentez très vite ! Patientez quelques minutes.";
+    }
 
     if (validate($errors)) {
-        addCommentaire($id, $_SESSION["user"]["id_utilisateur"], $_POST["contenu"]);
+        addCommentaire($id, $_SESSION["user"]["id_utilisateur"], trim($_POST["contenu"]));
         redirectTo("article", "voir", ["id" => $id]);
     }
 
-    $article      = findArticleById($id);
     $commentaires = findCommentairesByArticle($id);
 
     require_once ROOT . "/models/jaimeModel.php";
@@ -34,6 +38,7 @@ $ajouter = function () {
         "article"           => $article,
         "commentaires"      => $commentaires,
         "errors"            => $errors,
+        "publie"            => true,
         "aimeArticle"       => $likes["aimeArticle"],
         "commentairesAimes" => $likes["commentairesAimes"],
     ], $layout);
@@ -44,7 +49,7 @@ $modifier = function () {
     $id_article     = (int)($_POST["id_article"] ?? 0);
     $contenu        = trim($_POST["contenu"] ?? "");
 
-    if ($contenu) {
+    if ($contenu !== "" && mb_strlen($contenu) <= 2000) {
         modifierCommentaire($id_commentaire, $_SESSION["user"]["id_utilisateur"], $contenu);
     }
     redirectTo("article", "voir", ["id" => $id_article]);
@@ -60,7 +65,9 @@ $supprimer = function () {
 $signalerCommentaire = function () {
     $id_commentaire = (int)($_POST["id_commentaire"] ?? 0);
     $id_article     = (int)($_POST["id_article"] ?? 0);
+    if (!findCommentairePublic($id_commentaire)) redirectTo("article", "home");
     signalerCommentaire($id_commentaire, $_SESSION["user"]["id_utilisateur"]);
+    flash("Merci, le commentaire a été signalé à notre équipe.");
     redirectTo("article", "voir", ["id" => $id_article]);
 };
 
@@ -75,7 +82,7 @@ $supprimerAdmin = function () {
 
 $signalements = function () {
     if (!hasRole("admin")) redirectTo("article", "home");
-    $page         = (int)($_GET["page"] ?? 1);
+    $page         = numeroPage();
     $parPage      = 6;
     $total        = countSignalementsCommentaires();
     $signalements = findSignalementsCommentairesPagines($page, $parPage);

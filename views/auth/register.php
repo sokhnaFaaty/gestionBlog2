@@ -25,7 +25,7 @@
           <label for="prenom" class="block text-xs font-medium text-gray-700 mb-1">Prénom</label>
           <input type="text" name="prenom" id="prenom" value="<?= htmlspecialchars($_POST['prenom'] ?? '') ?>" 
                  class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition"
-                 placeholder="Moussa">
+                 placeholder="Moussa" autocomplete="given-name" maxlength="100">
           <span class="text-red-800 text-xs block mt-0.5"> <?=$errors["prenom"] ?? "" ?></span>
         </div>
         
@@ -34,7 +34,7 @@
           <label for="nom" class="block text-xs font-medium text-gray-700 mb-1">Nom</label>
           <input type="text" name="nom" id="nom" value="<?= htmlspecialchars($_POST['nom'] ?? '') ?>" 
                  class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition"
-                 placeholder="Diallo">
+                 placeholder="Diallo" autocomplete="family-name" maxlength="100">
           <span class="text-red-800 text-xs block mt-0.5"> <?=$errors["nom"] ?? "" ?></span>
         </div>
       </div>
@@ -42,7 +42,7 @@
       <!-- Email -->
       <div>
         <label for="email" class="block text-xs font-medium text-gray-700 mb-1">Adresse email</label>
-        <input type="text" name="email" id="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" 
+        <input type="email" name="email" id="email" autocomplete="email" maxlength="150" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" 
                class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition"
                placeholder="vous@exemple.fr">
         <span class="text-red-800 text-xs block mt-0.5"> <?=$errors["email"] ?? "" ?></span>
@@ -50,9 +50,9 @@
 
       <!-- Mot de passe -->
       <div>
-        <label for="password" class="block text-xs font-medium text-gray-700 mb-1">Mot de passe</label>
+        <label for="password" class="block text-xs font-medium text-gray-700 mb-1">Mot de passe (8 caractères minimum)</label>
         <div class="relative">
-          <input type="password" name="password" id="password"
+          <input type="password" name="password" id="password" autocomplete="new-password" minlength="8" maxlength="72"
                  class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition"
                  placeholder="••••••••">
           <button type="button" data-toggle-password="password"
@@ -68,7 +68,7 @@
       <div>
         <label for="password_confirmation" class="block text-xs font-medium text-gray-700 mb-1">Confirmer le mot de passe</label>
         <div class="relative">
-          <input type="password" name="password_confirmation" id="password_confirmation"
+          <input type="password" name="password_confirmation" id="password_confirmation" autocomplete="new-password"
                  class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] focus:border-[#1A237E] outline-none transition"
                  placeholder="••••••••">
           <button type="button" data-toggle-password="password_confirmation"
@@ -84,7 +84,7 @@
       <div>
         <label class="block text-xs font-medium text-gray-700 mb-2">Vous êtes ?</label>
         <div class="grid grid-cols-2 gap-4">
-          <label class="flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition">
+          <label class="flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 has-[:checked]:border-[#1A237E] has-[:checked]:bg-indigo-50 transition">
             <input type="radio" name="role" value="lecteur" class="sr-only peer" <?= (isset($_POST['role']) && $_POST['role'] === 'lecteur') ? 'checked' : (!isset($_POST['role']) ? 'checked' : '') ?>>
             <div class="text-center peer-checked:text-[#1A237E] font-medium text-sm">
 <span class="block text-xl text-[#1A237E]">
@@ -92,7 +92,7 @@
 </span>Lecteur
             </div>
           </label>
-          <label class="flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition">
+          <label class="flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 has-[:checked]:border-[#1A237E] has-[:checked]:bg-indigo-50 transition">
             <input type="radio" name="role" value="auteur" class="sr-only peer" <?= (isset($_POST['role']) && $_POST['role'] === 'auteur') ? 'checked' : '' ?>>
             <div class="text-center peer-checked:text-[#1A237E] font-medium text-sm">
               <span class="block text-xl text-[#1A237E]">

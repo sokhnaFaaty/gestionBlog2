@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plume &amp; Clic</title>
+<?php require ROOT . "/views/partials/tete.php"; ?>
   <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken()) ?>">
   <script>
   (function () {
@@ -35,7 +35,6 @@
     }
   })();
   </script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📘</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
@@ -82,16 +81,10 @@
 
         <!-- Logo + liens -->
         <div class="flex items-center space-x-8">
-          <a href="<?= path('utilisateur', 'dashboard') ?>" class="text-xl font-bold text-[#1A237E]"><i class="fa-solid fa-book-open mr-2"></i>Plume &amp; Clic</a>
+          <a href="<?= WEBROOT ?>" class="flex items-center gap-2 text-xl font-bold text-[#1A237E] whitespace-nowrap"><?php $classeLogo = 'w-7 h-7'; require ROOT . "/views/partials/logo.php"; ?>Plume &amp; Clic</a>
           <div class="hidden sm:flex space-x-2">
-            <?php if (!hasRole('lecteur')): ?>
-            <a href="<?= path('utilisateur', 'dashboard') ?>"
-               class="px-3 py-2 rounded-md text-sm font-medium <?= ($_REQUEST['controller'] ?? '') == 'dashboard' ? 'text-[#1A237E] bg-indigo-50' : 'text-gray-600 hover:text-[#1A237E] hover:bg-gray-100' ?> transition">
-              Dashboard
-            </a>
-            <?php endif; ?>
-            <a href="<?= (hasRole('auteur') || hasRole('admin')) ? path('article', 'liste') : path('article', 'home') ?>"
-               class="px-3 py-2 rounded-md text-sm font-medium <?= ($_REQUEST['controller'] ?? '') == 'article' ? 'text-[#1A237E] bg-indigo-50' : 'text-gray-600 hover:text-[#1A237E] hover:bg-gray-100' ?> transition">
+            <a href="<?= WEBROOT ?>"
+               class="px-3 py-2 rounded-md text-sm font-medium <?= in_array($_REQUEST['controller'] ?? 'article', ['', 'article'], true) ? 'text-[#1A237E] bg-indigo-50' : 'text-gray-600 hover:text-[#1A237E] hover:bg-gray-100' ?> transition">
               Articles
             </a>
             <a href="<?= path('page', 'apropos') ?>"
@@ -102,10 +95,10 @@
                class="px-3 py-2 rounded-md text-sm font-medium <?= ($_REQUEST['action'] ?? '') == 'contact' ? 'text-[#1A237E] bg-indigo-50' : 'text-gray-600 hover:text-[#1A237E] hover:bg-gray-100' ?> transition">
               Contact
             </a>
-            <?php if (hasRole('admin')): ?>
-            <a href="<?= path('utilisateur', 'dashboard') ?>"
-               class="px-3 py-2 rounded-md text-sm font-medium <?= ($_REQUEST['controller'] ?? '') == 'admin' ? 'text-[#1A237E] bg-indigo-50' : 'text-gray-600 hover:text-[#1A237E] hover:bg-gray-100' ?> transition">
-              Administration
+            <?php if ($espace = espacePrive()): ?>
+            <a href="<?= $espace[0] ?>"
+               class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-[#1A237E] hover:bg-gray-100 transition">
+              <?= $espace[1] ?>
             </a>
             <?php endif; ?>
           </div>
@@ -117,13 +110,16 @@
             <p class="hidden md:block text-sm text-gray-600">
               Bonjour, <strong><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Utilisateur') ?></strong>
             </p>
-            <a href="<?= path('auth', 'logout') ?>"
-               class="px-3 py-2 rounded-md text-sm font-medium bg-red-500 text-white hover:bg-red-600 transition">
-              Déconnexion
-            </a>
+            <form method="POST" action="<?= path('auth', 'logout') ?>">
+              <?= csrfField() ?>
+              <button type="submit"
+                      class="px-3 py-2 rounded-md text-sm font-medium bg-red-500 text-white hover:bg-red-600 transition">
+                Déconnexion
+              </button>
+            </form>
           <?php else: ?>
             <a href="<?= path('auth', 'login') ?>"
-               class="px-3 sm:px-4 py-2 rounded-md text-sm font-medium text-[#1A237E] hover:bg-indigo-50 transition">
+               class="hidden sm:block px-4 py-2 rounded-md text-sm font-medium text-[#1A237E] hover:bg-indigo-50 transition">
               Se connecter
             </a>
             <a href="<?= path('auth', 'register') ?>"
@@ -144,14 +140,14 @@
 
       <!-- Menu mobile -->
       <div id="menu-mobile" class="hidden sm:hidden border-t border-gray-100 px-4 pb-4 pt-3 space-y-1">
-        <?php if (!hasRole('lecteur')): ?>
-        <a href="<?= path('utilisateur', 'dashboard') ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Dashboard</a>
-        <?php endif; ?>
-        <a href="<?= (hasRole('auteur') || hasRole('admin')) ? path('article', 'liste') : path('article', 'home') ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Articles</a>
+        <a href="<?= WEBROOT ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Articles</a>
         <a href="<?= path('page', 'apropos') ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100 transition">À propos</a>
         <a href="<?= path('page', 'contact') ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Contact</a>
-        <?php if (hasRole('admin')): ?>
-        <a href="<?= path('utilisateur', 'dashboard') ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Administration</a>
+        <?php if (!isConnected()): ?>
+        <a href="<?= path('auth', 'login') ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Se connecter</a>
+        <?php endif; ?>
+        <?php if ($espace = espacePrive()): ?>
+        <a href="<?= $espace[0] ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100 transition"><?= $espace[1] ?></a>
         <?php endif; ?>
       </div>
     </div>
@@ -159,6 +155,7 @@
 
   <!-- Contenu principal -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 page-fade">
+    <?php afficherFlash(); ?>
     <?= $content ?>
   </main>
 
@@ -170,39 +167,20 @@
         <!-- Logo + description -->
         <div>
           <a href="<?= path('article', 'home') ?>" class="text-xl font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-book-open"></i> Plume &amp; Clic
+            <?php $classeLogo = 'w-7 h-7'; require ROOT . "/views/partials/logo.php"; ?> Plume &amp; Clic
           </a>
           <p class="mt-3 text-indigo-200 text-sm leading-relaxed">
             Découvrez des articles de qualité rédigés par nos auteurs. Rejoignez la communauté et partagez vos idées.
           </p>
-          <div class="flex gap-3 mt-5">
-            <a href="#" class="w-8 h-8 rounded-full bg-indigo-700 hover:bg-indigo-600 flex items-center justify-center transition" aria-label="Twitter">
-              <i class="fa-brands fa-x-twitter text-xs"></i>
-            </a>
-            <a href="#" class="w-8 h-8 rounded-full bg-indigo-700 hover:bg-indigo-600 flex items-center justify-center transition" aria-label="Instagram">
-              <i class="fa-brands fa-instagram text-xs"></i>
-            </a>
-            <a href="#" class="w-8 h-8 rounded-full bg-indigo-700 hover:bg-indigo-600 flex items-center justify-center transition" aria-label="Facebook">
-              <i class="fa-brands fa-facebook-f text-xs"></i>
-            </a>
-            <a href="#" class="w-8 h-8 rounded-full bg-indigo-700 hover:bg-indigo-600 flex items-center justify-center transition" aria-label="LinkedIn">
-              <i class="fa-brands fa-linkedin-in text-xs"></i>
-            </a>
-          </div>
         </div>
 
         <!-- Liens rapides -->
         <div>
-          <h3 class="text-sm font-semibold text-indigo-100 uppercase tracking-wider mb-4">Navigation</h3>
+          <h2 class="text-sm font-semibold text-indigo-100 uppercase tracking-wider mb-4">Navigation</h2>
           <ul class="space-y-2.5">
             <li>
               <a href="<?= path('article', 'home') ?>" class="text-indigo-200 hover:text-white text-sm transition flex items-center gap-2">
                 <i class="fa-solid fa-house w-4"></i>Accueil
-              </a>
-            </li>
-            <li>
-              <a href="<?= path('article', 'home') ?>" class="text-indigo-200 hover:text-white text-sm transition flex items-center gap-2">
-                <i class="fa-solid fa-newspaper w-4"></i>Articles
               </a>
             </li>
             <li>
@@ -232,12 +210,12 @@
 
         <!-- Newsletter -->
         <div>
-          <h3 class="text-sm font-semibold text-indigo-100 uppercase tracking-wider mb-4">Newsletter</h3>
+          <h2 class="text-sm font-semibold text-indigo-100 uppercase tracking-wider mb-4">Newsletter</h2>
           <p class="text-indigo-200 text-sm mb-4 leading-relaxed">
             Inscrivez-vous à notre newsletter pour ne manquer aucune publication.
           </p>
           <form class="flex gap-2" method="POST" action="<?= path('newsletter', 'subscribe') ?>">
-            <input type="email" name="email" placeholder="Votre email..."
+            <input type="email" name="email" placeholder="Votre email..." aria-label="Votre adresse email" maxlength="255"
                    required
                    class="flex-1 px-3 py-2 rounded-lg text-sm text-gray-800 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 min-w-0">
             <button type="submit"

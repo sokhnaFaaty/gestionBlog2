@@ -18,12 +18,13 @@ $controllers = [
        "likejs"    => "likeJs",
 ];
 
-$controller = $_REQUEST["controller"] ?? "article";
+// "?:" : une adresse sans contrôleur mène à l'accueil
+$controller = ($_REQUEST["controller"] ?? "") ?: "article";
 
 if (array_key_exists($controller, $controllers)) {
     $path = ROOT . "Controllers/" . $controllers[$controller] . "Controller.php";
 } else {
-    notFound("Contrôleur introuvable");
+    notFound();
 }
 
 require_once($path);

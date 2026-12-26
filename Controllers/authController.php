@@ -1,23 +1,23 @@
 <?php
 require_once ROOT . "/models/authModel.php";
 
+// Chacun arrive dans son espace selon son rôle
+$ouvrirEspace = function () {
+    if (hasRole("admin"))  redirectTo("utilisateur", "dashboard");
+    if (hasRole("auteur")) redirectTo("article", "liste");
+    redirectTo("article", "home");
+};
+
+// En POST seulement : sinon une simple image piégée sur un autre site déconnecterait le visiteur
 $logout = function () {
-    session_unset();
-    session_destroy();
+    if ($_SERVER["REQUEST_METHOD"] !== "POST") redirectTo("article", "home");
+    deconnecterCompte();
     redirectTo("auth", "login");
 };
 
-$login = function () {
+$login = function () use ($ouvrirEspace) {
     // Redirection intelligente si déjà connecté (Seul l'admin accède au dashboard)
-    if (isConnected()) {
-        if ($_SESSION["user"]["role"] === "admin") {
-            redirectTo("utilisateur", "dashboard");
-        } elseif ($_SESSION["user"]["role"] === "auteur") {
-            redirectTo("article", "liste");
-        } else {
-            redirectTo("article", "home");
-        }
-    }
+    if (isConnected()) $ouvrirEspace();
     
     $errors = [];
     if (isset($_POST["connect"])) {
@@ -28,68 +28,21 @@ $login = function () {
         $errors = validations($_POST, $rules);
 
         if (validate($errors)) {
-            $user = login($_POST["email"]);
-
-            if ($user && motDePasseValide($_POST["password"], $user["mdp"])) {
-                if (!empty($user["banni"])) {
-                    $errors["banned"] = "Votre compte a été suspendu par un administrateur.";
-                } else {
-                    // Anti-fixation de session : nouvel identifiant à chaque connexion.
-                    session_regenerate_id(true);
-
-                    // Migration : hache le mot de passe des anciens comptes encore en clair.
-                    $nouveauHash = rehashMotDePasseSiNecessaire($_POST["password"], $user["mdp"]);
-                    if ($nouveauHash !== null) {
-                        executeUpdate(
-                            "UPDATE utilisateur SET mdp = :mdp WHERE id_utilisateur = :id",
-                            ["mdp" => $nouveauHash, "id" => (int)$user["id_utilisateur"]]
-                        );
-                    }
-
-                    $_SESSION["user"] = $user;
-
-                    // Redirection selon le rôle (Seul l'admin va sur l'espace admin)
-                    switch ($user["role"]) {
-                        case "admin":
-                            redirectTo("utilisateur", "dashboard");
-                            break;
-                        case "auteur":
-                            redirectTo("article", "liste");
-                            break;
-                        case "lecteur":
-                        default:
-                            redirectTo("article", "home");
-                            break;
-                    }
-                }
-            } else {
-                $errors["connect"] = "email ou mot de passe incorrect";
-            }
+            $errors = connecterCompte($_POST["email"], $_POST["password"]);
+            if (validate($errors)) $ouvrirEspace();
         }
     }
-    loadView("auth/login", ["errors" => $errors], "auth");
+    loadView("auth/login", ["errors" => $errors, "seo" => ["titre" => "Connexion"]], "auth");
 };
 
-$register = function () {
-    if (isConnected()) {
-        if ($_SESSION["user"]["role"] === "admin") {
-            redirectTo("utilisateur", "dashboard");
-        } elseif ($_SESSION["user"]["role"] === "auteur") {
-            redirectTo("article", "liste");
-        } else {
-            redirectTo("article", "home");
-        }
-    }
+$register = function () use ($ouvrirEspace) {
+    if (isConnected()) $ouvrirEspace();
     
     $errors = [];
     if (isset($_POST["register_btn"])) {
         $rules = [
-            "nom"      => "required|string",
-            "prenom"   => "required|string",
-            "email"    => "required|email|unique",
-            "password" => "required",
-            "role"     => "required",
-        ];
+            "role" => "required",
+        ] + REGLES_COMPTE;
         
         $errors = validations($_POST, $rules, 'emailExists');
 
@@ -102,6 +55,10 @@ $register = function () {
             }
         }
 
+        if (validate($errors) && !envoiAutorise("inscription")) {
+            $errors["global"] = "Trop d'inscriptions depuis cette connexion. Réessayez dans une heure.";
+        }
+
         if (validate($errors)) {
             $data = [
                 "nom"    => $_POST["nom"],
@@ -112,13 +69,14 @@ $register = function () {
             ];
             
             if (registerUser($data)) {
+                flash("Compte créé. Connectez-vous pour commencer.");
                 redirectTo("auth", "login");
             } else {
                 $errors["global"] = "Une erreur est survenue lors de l'inscription";
             }
         }
     }
-    loadView("auth/register", ["errors" => $errors], "auth");
+    loadView("auth/register", ["errors" => $errors, "seo" => ["titre" => "Inscription"]], "auth");
 };
 
 $actions = [

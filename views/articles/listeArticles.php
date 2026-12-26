@@ -45,7 +45,7 @@
                         <?php foreach ($articles as $art): ?>
                         <tr class="hover:bg-gray-50 transition">
                             <td class="px-5 py-4 font-medium text-gray-900 max-w-xs truncate">
-                                <?= htmlspecialchars($art['titre']) ?>
+                                <a href="<?= WEBROOT . cheminArticle($art) ?>" title="Lire l'article" class="hover:text-[#1A237E] hover:underline"><?= htmlspecialchars($art['titre']) ?></a>
                                 <?php if ($art['nb_commentaires'] > 0): ?>
                                     <span class="ml-2 text-xs text-gray-400"><?= $art['nb_commentaires'] ?> comm.</span>
                                 <?php endif; ?>
@@ -121,7 +121,7 @@
                         <span class="self-start inline-flex items-center px-2.5 py-0.5 rounded-full text-xs bg-blue-50 text-[#1A237E] border border-blue-100">
                             <?= htmlspecialchars($art['categorie_nom']) ?>
                         </span>
-                        <h3 class="font-semibold text-gray-900 mt-2 line-clamp-2"><?= htmlspecialchars($art['titre']) ?></h3>
+                        <h3 class="font-semibold text-gray-900 mt-2 line-clamp-2"><a href="<?= WEBROOT . cheminArticle($art) ?>" title="Lire l'article" class="hover:text-[#1A237E] hover:underline"><?= htmlspecialchars($art['titre']) ?></a></h3>
                         <p class="text-xs text-gray-500 mt-1">
                             Par <?= htmlspecialchars($art['utilisateur_nom']) ?>
                             <?= $art['banni'] ? '<span class="text-red-400">(banni)</span>' : '' ?>

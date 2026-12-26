@@ -5,6 +5,12 @@ $commentairesAimes  = $commentairesAimes ?? [];
 ?>
 <div class="max-w-3xl mx-auto my-8 px-4">
 
+    <?php if (!$publie): ?>
+    <p class="mb-6 px-4 py-3 rounded-lg border bg-yellow-50 border-yellow-200 text-sm text-yellow-800">
+        Aperçu : cet article n'est pas visible du public (<?= $article['statut'] === 'Publie' ? 'auteur banni' : htmlspecialchars(mb_strtolower($article['statut'] === 'Rejete' ? 'Rejeté' : $article['statut'])) ?>).
+    </p>
+    <?php endif; ?>
+
     <!-- Article -->
     <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-8 mb-6">
         <span class="inline-block px-2.5 py-0.5 rounded-full text-xs bg-blue-50 text-[#1A237E] border border-blue-100 mb-3">
@@ -24,14 +30,12 @@ $commentairesAimes  = $commentairesAimes ?? [];
             <img src="<?= WEBROOT ?>uploads/<?= htmlspecialchars($article['image']) ?>"
                  alt="<?= htmlspecialchars($article['titre']) ?>"
                  onerror="this.onerror=null;this.src='<?= WEBROOT ?>uploads/image-indisponible.svg'"
-                 loading="lazy"
+                 fetchpriority="high"
                  class="w-full max-h-[460px] object-cover">
         </div>
         <?php endif; ?>
 
-        <div class="text-gray-700 leading-relaxed whitespace-pre-line">
-            <?= htmlspecialchars($article['contenu']) ?>
-        </div>
+        <div class="text-gray-700 leading-relaxed whitespace-pre-line break-words"><?= htmlspecialchars(trim($article['contenu'])) ?></div>
 
         <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
             <!-- J'aime article -->
@@ -40,12 +44,13 @@ $commentairesAimes  = $commentairesAimes ?? [];
                     data-type="article"
                     data-id="<?= $article['id_article'] ?>"
                     data-login="<?= $connecte ? '0' : '1' ?>"
+                    aria-label="J'aime cet article"
                     onclick="basculerJaime(this)">
                 <i class="<?= $aimeArticle ? 'fa-solid' : 'fa-regular' ?> fa-heart"></i>
                 <span class="jaime-count"><?= (int)$article['nb_jaimes'] ?></span>
             </button>
 
-            <?php if ($connecte): ?>
+            <?php if ($connecte && $publie): ?>
             <form id="form-signaler-art-<?= $article['id_article'] ?>"
                   method="POST"
                   action="<?= path('article', 'signalerArticle') ?>"
@@ -63,6 +68,7 @@ $commentairesAimes  = $commentairesAimes ?? [];
         </div>
     </div>
 
+    <?php if ($publie): ?>
     <!-- Commentaires -->
     <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-6">
         <h2 class="text-lg font-semibold text-gray-800 mb-4">
@@ -97,7 +103,7 @@ $commentairesAimes  = $commentairesAimes ?? [];
  ?>">
                                     <input type="hidden" name="id_commentaire" value="<?= $c['id_commentaire'] ?>">
                                     <input type="hidden" name="id_article"     value="<?= $article['id_article'] ?>">
-                                    <textarea name="contenu" rows="3"
+                                    <textarea name="contenu" rows="3" maxlength="2000" required aria-label="Modifier mon commentaire"
                                               class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] outline-none resize-none"><?= htmlspecialchars($c['contenu']) ?></textarea>
                                     <div class="flex gap-2 mt-2 justify-end">
                                         <button type="button"
@@ -122,6 +128,7 @@ $commentairesAimes  = $commentairesAimes ?? [];
                                     data-type="commentaire"
                                     data-id="<?= $c['id_commentaire'] ?>"
                                     data-login="<?= $connecte ? '0' : '1' ?>"
+                                    aria-label="J'aime ce commentaire"
                                     onclick="basculerJaime(this)">
                                 <i class="<?= $aimeCom ? 'fa-solid' : 'fa-regular' ?> fa-heart"></i>
                                 <span class="jaime-count"><?= (int)$c['nb_jaimes'] ?></span>
@@ -184,7 +191,7 @@ $commentairesAimes  = $commentairesAimes ?? [];
         <form method="POST" action="<?= path('commentaire', 'ajouter') ?>" class="space-y-4">
             <input type="hidden" name="id_article" value="<?= $article['id_article'] ?>">
             <div>
-                <textarea name="contenu" rows="4" placeholder="Votre commentaire..."
+                <textarea name="contenu" rows="4" maxlength="2000" required placeholder="Votre commentaire..." aria-label="Votre commentaire"
                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#1A237E] outline-none transition resize-none"><?= htmlspecialchars($_POST['contenu'] ?? '') ?></textarea>
                 <?php if (isset($errors['contenu'])): ?>
                     <span class="text-red-600 text-xs mt-1 block"><?= $errors['contenu'] ?></span>
@@ -212,6 +219,8 @@ $commentairesAimes  = $commentairesAimes ?? [];
             </a>
         </div>
     </div>
+    <?php endif; ?>
+
     <?php endif; ?>
 
     <div class="mt-4">

@@ -19,10 +19,10 @@ function findCategorieById(int $id): array|false {
 function categorieLibelleExiste(string $libelle, ?int $excludeId = null): bool {
     if ($excludeId) {
         $sql    = "SELECT COUNT(*) as total FROM categorie 
-                   WHERE libelle ILIKE :libelle AND id_categorie != :id";
+                   WHERE LOWER(libelle) = LOWER(:libelle) AND id_categorie != :id";
         $result = executeSelect($sql, ["libelle" => $libelle, "id" => $excludeId], true);
     } else {
-        $sql    = "SELECT COUNT(*) as total FROM categorie WHERE libelle ILIKE :libelle";
+        $sql    = "SELECT COUNT(*) as total FROM categorie WHERE LOWER(libelle) = LOWER(:libelle)";
         $result = executeSelect($sql, ["libelle" => $libelle], true);
     }
     return (int)$result["total"] > 0;

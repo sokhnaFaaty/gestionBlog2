@@ -4,7 +4,7 @@
 <head>
     <meta charset='UTF-8'>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Plume &amp; Clic</title>
+<?php require ROOT . "/views/partials/tete.php"; ?>
     <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken()) ?>">
     <script>
     (function () {
@@ -86,11 +86,11 @@
 
         <!-- Logo -->
         <div class='px-6 py-5 border-b border-indigo-700 flex items-center justify-between'>
-            <span class='text-xl font-bold tracking-wide text-white'>
-                <i class='fa-solid fa-book-open mr-2'></i>Plume &amp; Clic
-            </span>
+            <a href='<?= WEBROOT ?>' class='flex items-center gap-2 text-xl font-bold tracking-wide text-white'>
+                <?php $classeLogo = 'w-7 h-7'; require ROOT . "/views/partials/logo.php"; ?>Plume &amp; Clic
+            </a>
             <!-- Bouton fermer sidebar sur mobile -->
-            <button onclick="fermerSidebar()" class='lg:hidden text-indigo-300 hover:text-white'>
+            <button onclick="fermerSidebar()" aria-label="Fermer le menu" class='lg:hidden text-indigo-300 hover:text-white'>
                 <i class='fa-solid fa-xmark text-xl'></i>
             </button>
         </div>
@@ -158,6 +158,10 @@
                     class='<?= $currentAction === "signalements" ? $active : $normal ?>'>
                     <i class='fa-solid fa-comment-slash w-4 text-center'></i> Signalements
                 </a>
+                <a href='<?= path("utilisateur", "messages") ?>'
+                    class='<?= $currentAction === "messages" ? $active : $normal ?>'>
+                    <i class='fa-solid fa-inbox w-4 text-center'></i> Messages reçus
+                </a>
                 <a href='<?= path("utilisateur", "listeNewsletters") ?>'
                     class='<?= $currentAction === "listeNewsletters" ? $active : $normal ?>'>
                     <i class='fa-solid fa-envelope w-4 text-center'></i> Newsletter
@@ -174,10 +178,13 @@
 
         <!-- Déconnexion -->
         <div class='px-3 py-4 border-t border-indigo-700'>
-            <a href='<?= path("auth", "logout") ?>'
-                class='flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-indigo-200 hover:bg-red-600 hover:text-white transition-colors duration-150'>
+<form method="POST" action="<?= path('auth', 'logout') ?>">
+              <?= csrfField() ?>
+              <button type="submit"
+                      class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-indigo-200 hover:bg-red-600 hover:text-white transition-colors duration-150">
                 <i class='fa-solid fa-right-from-bracket w-4 text-center'></i> Déconnexion
-            </a>
+              </button>
+            </form>
         </div>
     </aside>
 
@@ -188,12 +195,13 @@
         <header class='bg-[#1A237E] px-4 py-3 flex items-center justify-between flex-shrink-0 rounded-[10px] mx-3 mt-1'>
             <div class='flex items-center gap-3'>
                 <!-- Bouton hamburger mobile -->
-                <button onclick="ouvrirSidebar()"
+                <button onclick="ouvrirSidebar()" aria-label="Ouvrir le menu"
                         class='lg:hidden text-white hover:text-indigo-200 transition'>
                     <i class='fa-solid fa-bars text-xl'></i>
                 </button>
 
-                <!-- Recherche -->
+                <!-- Recherche (admin seulement, comme la route qui répond) -->
+                <?php if (hasRole('admin')): ?>
                 <div class='relative hidden sm:block' id='search-wrapper'>
                     <i class='fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm'></i>
                     <input type='text'
@@ -205,6 +213,7 @@
                          class='hidden absolute top-full mt-1 left-0 w-full bg-white rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto text-sm border border-gray-100'>
                     </div>
                 </div>
+                <?php endif; ?>
             </div>
 
             <!-- Droite : cloche + avatar -->
@@ -240,7 +249,7 @@
 
                 <div class='flex items-center gap-2'>
                     <div class='w-9 h-9 rounded-full bg-white text-[#1A237E] flex items-center justify-center text-sm font-bold uppercase'>
-                        <?= mb_substr($_SESSION['user']['prenom'] ?? '', 0, 1) . mb_substr($_SESSION['user']['nom'] ?? '', 0, 1) ?>
+                        <?= htmlspecialchars(mb_substr($_SESSION['user']['prenom'] ?? '', 0, 1) . mb_substr($_SESSION['user']['nom'] ?? '', 0, 1)) ?>
                     </div>
                     <span class='hidden md:block text-sm font-medium text-white'>
                         <?= htmlspecialchars(($_SESSION['user']['prenom'] ?? '') . ' ' . ($_SESSION['user']['nom'] ?? '')) ?>
@@ -251,6 +260,7 @@
 
         <!-- Contenu -->
         <main class='flex-1 overflow-y-auto p-4 md:p-8 page-fade'>
+            <?php afficherFlash(); ?>
             <?php /** @var string $content */ echo $content; ?>
         </main>
     </div>
@@ -486,7 +496,7 @@ document.addEventListener('keydown', function (e) {
         filtrées.forEach(function (n) {
             var icone = iconeEspace(n.espace);
             var classe = n.lu ? 'opacity-60' : '';
-            html += '<a href="' + (n.lien ? n.lien : '#') + '" onclick="marquerLuUne(\'' + n.espace + '\', event)" class="flex items-start gap-3 px-4 py-3 hover:bg-indigo-50 transition border-b border-gray-50 ' + classe + '">'
+            html += '<a href="' + (n.lien ? echapper(n.lien).replace(/"/g, '&quot;') : '#') + '" onclick="marquerLuUne(\'' + n.espace + '\', event)" class="flex items-start gap-3 px-4 py-3 hover:bg-indigo-50 transition border-b border-gray-50 ' + classe + '">'
                   + '<span class="w-8 h-8 rounded-full bg-indigo-50 text-[#1A237E] flex items-center justify-center shrink-0"><i class="fa-solid ' + icone + ' text-xs"></i></span>'
                   + '<span class="flex-1 min-w-0">'
                   +   '<span class="block text-sm text-gray-700 leading-snug">' + echapper(n.message) + '</span>'
@@ -539,7 +549,7 @@ document.addEventListener('keydown', function (e) {
     };
 
     window.marquerLuUne = function (espace, ev) {
-        fetch(WEBROOT + 'notificationjs/marquerLues?espace=' + espace, { method: 'POST' })
+        fetch(WEBROOT + 'notificationjs/marquerLues?espace=' + espace, { method: 'POST', keepalive: true })
             .then(function (r) { return r.json(); })
             .then(function (data) {
                 if (data && data.success) {
