@@ -31,7 +31,7 @@ function validations(array $datas, array $rules ,?callable $uniqueCheck = null):
                 }
             }
              if ($rule === 'unique') {
-                if ($uniqueCheck !== null && $uniqueCheck($value)) {
+                if (!isset($errors[$field]) && $uniqueCheck !== null && $uniqueCheck($value)) {
                     $errors[$field] = "Cette valeur est déjà utilisée.";
                 }
             }
@@ -39,6 +39,16 @@ function validations(array $datas, array $rules ,?callable $uniqueCheck = null):
             if ($rule === 'numeric') {
                 if (!is_numeric($value)) {
                     $errors[$field] = "Ce champ doit être un nombre.";
+                }
+            }
+
+            // max:255, min:8 → nombre de caractères
+            if (preg_match('/^(max|min):(\d+)$/', $rule, $m)) {
+                $taille = mb_strlen((string)$value);
+                if ($m[1] === 'max' && $taille > (int)$m[2]) {
+                    $errors[$field] = "$m[2] caractères maximum.";
+                } elseif ($m[1] === 'min' && $taille < (int)$m[2]) {
+                    $errors[$field] = "$m[2] caractères minimum.";
                 }
             }
 
